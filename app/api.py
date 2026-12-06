@@ -1,6 +1,6 @@
 """The HTTP API: the same runs and approvals as the CLI, over FastAPI.
 
-Every endpoint except `/health` needs `X-API-Key: <REPOPILOT_API_KEY>`. Runs execute one
+Run endpoints need `X-API-Key: <REPOPILOT_API_KEY>`. Runs execute one
 at a time in a worker thread (the sandbox blocks), and their events stream live over
 server-sent events. Write endpoints are rate limited; the daily run and spend caps still
 apply. Start it with `repopilot serve`, which binds to 127.0.0.1 by default.
@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Request
-from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -379,6 +379,12 @@ def create_app(
     app.include_router(api)
     # The dashboard is static files; it needs no key, but every data call it makes does.
     if (dashboard_dir / "index.html").is_file():
+        landing_page = dashboard_dir / "landing.html"
+        if landing_page.is_file():
+            @app.get("/", include_in_schema=False)
+            def landing() -> FileResponse:
+                return FileResponse(landing_page, media_type="text/html")
+
         app.mount("/ui", StaticFiles(directory=dashboard_dir, html=True), name="ui")
     else:
         @app.get("/ui/", response_class=PlainTextResponse)

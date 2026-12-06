@@ -23,7 +23,7 @@ export function TestResults({ runId }: { runId: number }) {
         const label = e.kind === "baseline" ? "Before the patch" : `After patch ${++patchNo}`;
         const tone = e.status === "passed" ? "text-success" : "text-error";
         return (
-          <li key={i} className="rounded border border-border bg-panel p-3">
+          <li key={i} className="wrap-anywhere rounded-lg border border-border bg-bg p-3">
             <p>
               <span className="font-medium">{label}:</span> <span className={`font-medium ${tone}`}>{e.status}</span>{" "}
               <span className="text-muted">({e.duration_s.toFixed(1)} s)</span>

@@ -22,20 +22,22 @@ export function KeyGate({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <main className="mx-auto mt-24 max-w-sm rounded-lg border border-border bg-panel p-6">
-      <h1 className="text-xl font-semibold">RepoPilot</h1>
-      <form onSubmit={submit} className="mt-4 flex flex-col gap-3">
-        <label htmlFor="api-key" className="text-sm text-muted">
-          API key (REPOPILOT_API_KEY)
-        </label>
+    <section aria-labelledby="access-title" className="workspace-panel mx-auto mt-8 max-w-md p-6 sm:mt-16 sm:p-8">
+      <h1 id="access-title" className="page-title !text-[2rem]">Open dashboard</h1>
+      <p id="key-help" className="mt-2 text-sm leading-6 text-muted">
+        Enter the <code className="text-fg">REPOPILOT_API_KEY</code> from your local configuration. It’s stored only in this tab.
+      </p>
+      <form onSubmit={submit} className="mt-6 grid gap-3">
+        <label htmlFor="api-key" className="text-sm font-medium">API key</label>
         <input
           id="api-key"
           type="password"
           autoComplete="off"
+          aria-describedby="key-help"
           required
           value={key}
           onChange={(e) => setValue(e.target.value)}
-          className="rounded border border-control bg-bg px-3 py-2"
+          className="field"
         />
         {error && (
           <p role="alert" className="text-sm text-error">
@@ -45,12 +47,11 @@ export function KeyGate({ onDone }: { onDone: () => void }) {
         <button
           type="submit"
           disabled={checking || !key.trim()}
-          className="rounded bg-primary-strong px-3 py-2 font-medium text-white hover:bg-primary-hover disabled:opacity-60"
+          className="action action-primary mt-1"
         >
           {checking ? "Checking…" : "Continue"}
         </button>
       </form>
-      <p className="mt-4 text-xs text-muted">Kept only in this tab and sent only as a header.</p>
-    </main>
+    </section>
   );
 }

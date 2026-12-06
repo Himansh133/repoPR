@@ -13,9 +13,9 @@ export function ApprovePanel({ run, onChange }: { run: Run; onChange: () => void
 
   if (run.pr_url) {
     return (
-      <p className="rounded border border-border bg-panel p-3">
+      <p className="workspace-panel p-4 sm:p-5">
         Draft PR:{" "}
-        <a href={run.pr_url} target="_blank" rel="noopener noreferrer" className="text-link hover:underline">
+        <a href={run.pr_url} target="_blank" rel="noopener noreferrer" className="wrap-anywhere text-link hover:underline">
           {run.pr_url}
         </a>
       </p>
@@ -23,13 +23,13 @@ export function ApprovePanel({ run, onChange }: { run: Run; onChange: () => void
   }
   if (run.status !== "passed") return null;
   if (rejected) {
-    return <p className="rounded border border-border bg-panel p-3">Rejected. Nothing was sent to GitHub.</p>;
+    return <p className="workspace-panel p-4 sm:p-5">Rejected. Nothing was sent to GitHub.</p>;
   }
   // An approval without a PR means the PR step failed, so the buttons stay for a retry.
   if (run.decision?.decision === "rejected") {
     const { decided_at, note: why } = run.decision;
     return (
-      <p className="rounded border border-border bg-panel p-3">
+      <p className="workspace-panel p-4 sm:p-5">
         Rejected on {decided_at.replace("T", " ").slice(0, 16)}. Nothing was sent to GitHub.
         {why && <span className="text-muted"> Note: {why}</span>}
       </p>
@@ -49,10 +49,9 @@ export function ApprovePanel({ run, onChange }: { run: Run; onChange: () => void
     }
   }
 
-  const button = "rounded px-3 py-2 font-medium disabled:opacity-60";
   return (
-    <section aria-labelledby="decision-title" className="rounded border border-border bg-panel p-3">
-      <h2 id="decision-title" className="font-semibold">
+    <section aria-labelledby="decision-title" className="workspace-panel p-4 sm:p-5">
+      <h2 id="decision-title" className="section-title">
         Decision
       </h2>
       {confirming ? (
@@ -72,13 +71,13 @@ export function ApprovePanel({ run, onChange }: { run: Run; onChange: () => void
             value={note}
             maxLength={500}
             onChange={(e) => setNote(e.target.value)}
-            className="rounded border border-control bg-bg px-3 py-2"
+            className="field"
           />
           <div className="flex gap-2">
             <button
               type="button"
               disabled={sending}
-              className={`${button} bg-primary-strong text-white hover:bg-primary-hover`}
+              className="action action-primary"
               onClick={() => act(() => approveRun(run.id, closesIssue, note), onChange)}
             >
               {sending ? "Creating…" : "Create draft PR"}
@@ -86,7 +85,7 @@ export function ApprovePanel({ run, onChange }: { run: Run; onChange: () => void
             <button
               type="button"
               disabled={sending}
-              className={`${button} border border-control`}
+              className="action action-secondary"
               onClick={() => setConfirming(false)}
             >
               Cancel
@@ -94,10 +93,10 @@ export function ApprovePanel({ run, onChange }: { run: Run; onChange: () => void
           </div>
         </div>
       ) : (
-        <div className="mt-2 flex gap-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
-            className={`${button} bg-primary-strong text-white hover:bg-primary-hover`}
+            className="action action-primary"
             onClick={() => setConfirming(true)}
           >
             Approve…
@@ -105,7 +104,7 @@ export function ApprovePanel({ run, onChange }: { run: Run; onChange: () => void
           <button
             type="button"
             disabled={sending}
-            className={`${button} border border-control`}
+            className="action action-secondary"
             onClick={() => act(() => rejectRun(run.id, note), () => setRejected(true))}
           >
             Reject

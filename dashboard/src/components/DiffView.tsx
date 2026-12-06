@@ -29,8 +29,8 @@ export function DiffView({ runId }: { runId: number }) {
   return (
     <div className="flex flex-col gap-4">
       {patches.map((p, i) => (
-        <section key={p.commit_sha} aria-label={`Patch ${i + 1}`} className="rounded border border-border bg-panel">
-          <h3 className="border-b border-border px-3 py-2 text-sm">
+        <section key={p.commit_sha} aria-label={`Patch ${i + 1}`} className="min-w-0 rounded-lg border border-border bg-bg">
+          <h3 className="wrap-anywhere border-b border-border px-3 py-2 text-sm">
             Patch {i + 1}: {p.files.join(", ")} <span className="text-success">+{p.added}</span>{" "}
             <span className="text-error">−{p.removed}</span>
           </h3>

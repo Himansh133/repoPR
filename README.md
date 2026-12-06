@@ -62,7 +62,7 @@ repopilot run --repo https://github.com/o/r --issue 7
 repopilot run --repo . --issue 1 --issue-file issue.json    # no GitHub needed
 repopilot runs | show <id> | usage [--today]
 repopilot approve <id> [--closes-issue] | reject <id>   # draft PR only after you type yes
-repopilot serve                                        # API and dashboard on http://127.0.0.1:8000 (/ui/)
+repopilot serve                                        # Landing page at / and dashboard at /ui/ on http://127.0.0.1:8000
 repopilot eval --models a,b --issues evals/benchmark_issues.jsonl
 repopilot compare evals/results/<run>
 ```

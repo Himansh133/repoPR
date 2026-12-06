@@ -380,6 +380,22 @@ def test_runs_left_running_by_a_dead_process_are_marked_on_startup(tmp_path):
 
 # --- dashboard serving -------------------------------------------------------------------------
 
+def test_built_landing_page_is_served_at_root_without_a_key(tmp_path):
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("<h1>RepoPilot dashboard</h1>")
+    (dist / "landing.html").write_text('<a href="/ui/">Open dashboard</a>')
+    client = client_for(dashboard_dir=dist)
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert 'href="/ui/"' in response.text
+    assert "RepoPilot dashboard" in client.get("/ui/").text
+    assert client.get("/runs").status_code == 401
+
+
 def test_built_dashboard_is_served_at_ui_without_a_key(tmp_path):
     dist = tmp_path / "dist"
     dist.mkdir()

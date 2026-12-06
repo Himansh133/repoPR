@@ -28,6 +28,7 @@ export function RunDetail({ runId }: { runId: number }) {
   function onKeyDown(event: KeyboardEvent, index: number) {
     const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
     if (!step) return;
+    event.preventDefault();
     const next = (index + step + TABS.length) % TABS.length;
     setTab(TABS[next]);
     tabRefs.current[next]?.focus();
@@ -37,55 +38,68 @@ export function RunDetail({ runId }: { runId: number }) {
   if (!run) return <p className="text-muted">Loading run…</p>;
 
   return (
-    <section aria-labelledby="run-title" className="flex flex-col gap-4">
-      <a href="#/" className="text-link hover:underline">
+    <section aria-labelledby="run-title" className="grid min-w-0 gap-5">
+      <a href="#/" className="inline-flex min-h-11 items-center justify-self-start text-sm font-medium text-muted hover:text-fg">
         ← All runs
       </a>
       <header>
-        <h1 id="run-title" className="text-xl font-semibold">
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted">
+          <span className="wrap-anywhere">{run.repo}#{run.issue_number}</span>
+          <span aria-hidden="true">·</span>
+          <time dateTime={run.started_at}>{run.started_at.slice(0, 10)}</time>
+          <StatusBadge status={run.status} />
+        </div>
+        <h1 id="run-title" className="page-title wrap-anywhere">
           Run #{run.id}: {run.issue_title}
         </h1>
-        <p className="text-muted">
-          {run.repo}#{run.issue_number} · {run.model}
-        </p>
-        <p className="mt-1">
-          Status: <StatusBadge status={run.status} />
-          {run.reason && <span className="text-muted"> ({run.reason})</span>} · Repairs: {run.repairs_used} · Tokens:{" "}
-          {run.input_tokens + run.output_tokens} · Cost:{" "}
-          {run.cost === null ? "unknown" : run.cost + (run.cost_estimated ? " (estimated)" : "")}
-        </p>
+        {run.reason && <p className="mt-2 wrap-anywhere text-sm text-muted">{run.reason}</p>}
       </header>
+      <dl className="workspace-panel grid grid-cols-2 gap-4 p-4 text-sm sm:grid-cols-[2fr_repeat(3,1fr)] sm:p-5">
+        {[
+          ["Model", run.model],
+          ["Tokens", run.input_tokens + run.output_tokens],
+          ["Cost", run.cost === null ? "unknown" : run.cost + (run.cost_estimated ? " (estimated)" : "")],
+          ["Repairs", run.repairs_used],
+        ].map(([label, value]) => (
+          <div className="min-w-0" key={label}>
+            <dt className="mb-1 text-muted">{label}</dt>
+            <dd className="wrap-anywhere font-medium tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
       <CancelPanel run={run} />
       <ApprovePanel run={run} onChange={load} />
-      <div role="tablist" aria-label="Run details" className="flex gap-1 border-b border-border">
-        {TABS.map((t, i) => (
-          <button
-            key={t}
-            ref={(el) => {
-              tabRefs.current[i] = el;
-            }}
-            role="tab"
-            id={`tab-${t}`}
-            aria-selected={tab === t}
-            aria-controls={`panel-${t}`}
-            tabIndex={tab === t ? 0 : -1}
-            onClick={() => setTab(t)}
-            onKeyDown={(e) => onKeyDown(e, i)}
-            className={`px-3 py-2 ${tab === t ? "border-b-2 border-primary text-fg" : "text-muted hover:text-fg"}`}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0}>
-        {tab === "Timeline" && <Timeline runId={run.id} onEnd={(s) => s !== run.status && load()} />}
-        {tab === "Diff" && <DiffView runId={run.id} />}
-        {tab === "Tests" && <TestResults runId={run.id} />}
-        {tab === "Report" && (
-          <pre className="overflow-x-auto whitespace-pre-wrap rounded bg-panel p-3 font-mono text-sm">
-            {run.report ?? "No report yet."}
-          </pre>
-        )}
+      <div className="workspace-panel">
+        <div role="tablist" aria-label="Run details" className="flex gap-2 border-b border-border px-3 sm:gap-3 sm:px-5">
+          {TABS.map((t, i) => (
+            <button
+              key={t}
+              ref={(el) => {
+                tabRefs.current[i] = el;
+              }}
+              role="tab"
+              id={`tab-${t}`}
+              aria-selected={tab === t}
+              aria-controls={`panel-${t}`}
+              tabIndex={tab === t ? 0 : -1}
+              onClick={() => setTab(t)}
+              onKeyDown={(e) => onKeyDown(e, i)}
+              className={`min-h-12 border-b-2 px-2 text-sm font-semibold focus-visible:outline-offset-[-3px] sm:px-3 ${tab === t ? "border-primary text-primary-text" : "border-transparent text-muted hover:text-fg"}`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0} className="min-h-26 min-w-0 p-4 focus-visible:outline-offset-[-3px] sm:p-5">
+          {tab === "Timeline" && <Timeline runId={run.id} onEnd={(s) => s !== run.status && load()} />}
+          {tab === "Diff" && <DiffView runId={run.id} />}
+          {tab === "Tests" && <TestResults runId={run.id} />}
+          {tab === "Report" && (
+            <pre className="wrap-anywhere whitespace-pre-wrap font-mono text-sm leading-6">
+              {run.report ?? "No report yet."}
+            </pre>
+          )}
+        </div>
       </div>
     </section>
   );

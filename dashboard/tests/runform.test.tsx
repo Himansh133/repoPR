@@ -7,12 +7,22 @@ import { json, stubFetch } from "./helpers";
 async function fill(repo: string, issue: string, title = "", body = "") {
   await userEvent.type(screen.getByLabelText(/Repository/), repo);
   await userEvent.type(screen.getByLabelText("Issue number"), issue);
+  if (title || body) await userEvent.click(screen.getByText("Run options"));
   if (title) await userEvent.type(screen.getByLabelText("Issue title (optional)"), title);
   if (body) await userEvent.type(screen.getByLabelText("Issue body (optional)"), body);
   await userEvent.click(screen.getByRole("button", { name: "Start run" }));
 }
 
 describe("RunForm", () => {
+  it("keeps optional settings collapsed until requested", async () => {
+    render(<RunForm />);
+    const options = screen.getByText("Run options");
+    const details = options.closest("details");
+    expect(details?.open).toBe(false);
+    await userEvent.click(options);
+    expect(details?.open).toBe(true);
+  });
+
   it("posts the run and opens its page", async () => {
     const fetchMock = stubFetch(() => json(202, { id: 12, status: "running" }));
     render(<RunForm />);
@@ -43,6 +53,7 @@ describe("RunForm", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("1 or more");
     await userEvent.clear(screen.getByLabelText("Issue number"));
     await userEvent.type(screen.getByLabelText("Issue number"), "2");
+    await userEvent.click(screen.getByText("Run options"));
     await userEvent.type(screen.getByLabelText("Issue body (optional)"), "body only");
     await userEvent.click(screen.getByRole("button", { name: "Start run" }));
     expect((await screen.findByRole("alert")).textContent).toContain("title");

@@ -12,7 +12,7 @@ export function CancelPanel({ run }: { run: Run }) {
   if (run.status !== "running") return null;
   if (sent) {
     return (
-      <p role="status" className="rounded border border-border bg-panel p-3">
+      <p role="status" className="workspace-panel p-4 sm:p-5">
         Cancelling… the run stops at its next step.
       </p>
     );
@@ -31,16 +31,15 @@ export function CancelPanel({ run }: { run: Run }) {
     }
   }
 
-  const button = "rounded px-3 py-2 font-medium disabled:opacity-60";
   return (
-    <section aria-label="Cancel run" className="rounded border border-border bg-panel p-3">
+    <section aria-label="Cancel run" className="workspace-panel p-4 sm:p-5">
       {confirming ? (
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm">The step in progress finishes first, then the run ends as aborted.</p>
           <button
             type="button"
             disabled={sending}
-            className={`${button} bg-primary-strong text-white hover:bg-primary-hover`}
+            className="action action-primary"
             onClick={stop}
           >
             {sending ? "Stopping…" : "Stop this run"}
@@ -48,14 +47,14 @@ export function CancelPanel({ run }: { run: Run }) {
           <button
             type="button"
             disabled={sending}
-            className={`${button} border border-control`}
+            className="action action-secondary"
             onClick={() => setConfirming(false)}
           >
             Keep running
           </button>
         </div>
       ) : (
-        <button type="button" className={`${button} border border-control`} onClick={() => setConfirming(true)}>
+        <button type="button" className="action action-secondary" onClick={() => setConfirming(true)}>
           Cancel run…
         </button>
       )}
