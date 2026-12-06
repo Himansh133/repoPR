@@ -58,12 +58,23 @@ h1 em { color: var(--accent); font-weight: inherit; }
 .example-link { display: inline-flex; align-items: center; min-height: 44px; color: #d4ddcb; font-size: 0.9375rem; text-decoration: underline; text-decoration-color: #82956f; text-underline-offset: 0.28em; }
 .example-link:hover { color: var(--accent); }
 
-.hero-stage { position: relative; isolation: isolate; min-height: 0; overflow: hidden; border-left: 1px solid #3b4536; background: radial-gradient(ellipse at center, #151b0f, #0a0d0a 70%); }
-.hero-render { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; transform: scale(1.015); mask-image: radial-gradient(ellipse 78% 58% at center, #000 58%, transparent 100%); }
-.stage-light { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 55% 48%, #d5fb803b 0%, #9fbc391a 30%, transparent 62%); mix-blend-mode: screen; opacity: 0.16; }
-.hero-stage::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; box-shadow: inset 0 0 85px 15px #03050385; }
-.motion-toggle { position: absolute; right: 0.9rem; bottom: 0.9rem; z-index: 2; min-height: 44px; padding: 0.55rem 0.8rem; border: 1px solid #68775f; border-radius: 6px; background: #111710; color: var(--text); font-size: 0.8125rem; cursor: pointer; }
+.hero-stage { position: relative; isolation: isolate; min-height: 0; overflow: hidden; border-left: 1px solid #3b4536; background: radial-gradient(ellipse at 50% 64%, #28371a 0%, #131a10 40%, #090c09 78%); }
+.hero-stage::before { content: ""; position: absolute; inset: 54% -25% -44%; background: repeating-linear-gradient(90deg, transparent 0 37px, #a8d2791e 38px 39px), repeating-linear-gradient(0deg, transparent 0 37px, #a8d2791e 38px 39px); transform: perspective(540px) rotateX(52deg); transform-origin: top; mask-image: radial-gradient(ellipse at 50% 23%, #000 4%, transparent 68%); }
+.stage-camera { position: absolute; inset: 0; pointer-events: none; }
+.stage-ambient { position: absolute; inset: 5% 8% 0; background: radial-gradient(ellipse at 50% 54%, #b3f46646 0%, #92bc3921 25%, transparent 64%); opacity: 0.68; }
+.stage-plane { position: absolute; top: 70%; left: 50%; width: min(86%, 36rem); aspect-ratio: 1; transform: translate(-50%, -50%) rotateX(63deg) rotateZ(-16deg); }
+.stage-orbit { position: absolute; inset: 0; border: 1px solid #a6c97060; border-radius: 50%; }
+.stage-orbit::before { content: ""; position: absolute; inset: -2px; border-radius: 50%; background: conic-gradient(from 25deg, transparent 0deg 246deg, #d5fb801f 270deg, #d5fb80 354deg, transparent 360deg); mask-image: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px), #000 calc(100% - 0.5px), transparent 100%); }
+.stage-orbit::after { content: ""; position: absolute; top: -2px; left: 50%; width: 7px; height: 7px; border-radius: 50%; background: #eeffc9; box-shadow: 0 0 14px 3px #d5fb8090; }
+.stage-orbit-inner { inset: 13%; border-color: #a6c97035; transform: rotate(130deg); }
+.stage-orbit-inner::after { width: 5px; height: 5px; }
+.hero-render { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; object-position: center; filter: drop-shadow(0 25px 30px #060a06b0); transform: translateY(-4%); }
+.stage-sparks { position: absolute; inset: 10%; background: radial-gradient(circle at 12% 47%, #ddff9f 0 1px, transparent 2px), radial-gradient(circle at 23% 31%, #d5fb80 0 1px, transparent 2px), radial-gradient(circle at 27% 72%, #d5fb80 0 1px, transparent 2px), radial-gradient(circle at 41% 17%, #d5fb80aa 0 1px, transparent 2px), radial-gradient(circle at 57% 28%, #edfaca 0 1px, transparent 2px), radial-gradient(circle at 68% 77%, #d5fb80 0 1px, transparent 2px), radial-gradient(circle at 81% 22%, #d5fb8088 0 1px, transparent 2px), radial-gradient(circle at 86% 58%, #d5fb80 0 1px, transparent 2px), radial-gradient(circle at 92% 70%, #d5fb80 0 1px, transparent 2px); opacity: 0.48; }
+.hero-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 85px 15px #05080571; }
+.motion-toggle { position: absolute; right: 0.9rem; bottom: 0.9rem; z-index: 1; width: 44px; height: 44px; border: 1px solid #68775f; border-radius: 50%; background: #111710; color: var(--text); cursor: pointer; }
 .motion-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.motion-toggle::before { content: ""; display: block; width: 10px; height: 12px; margin: auto; border-inline: 3px solid currentColor; }
+[data-motion-paused] .motion-toggle::before { width: 0; height: 0; border: 0; border-block: 6px solid transparent; border-left: 10px solid currentColor; transform: translateX(1px); }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
@@ -71,10 +82,14 @@ h1 em { color: var(--accent); font-weight: inherit; }
   .hero-copy h1 { animation-delay: 70ms; }
   .hero-description { animation-delay: 140ms; }
   .hero-actions { animation-delay: 210ms; }
-  .hero-render { animation: stage-drift 14s ease-in-out infinite alternate; }
-  .stage-light { animation: stage-glow 7s ease-in-out infinite alternate; }
-  .hero-stage[data-motion-paused] :is(.hero-render, .stage-light),
-  .hero-stage[data-offscreen] :is(.hero-render, .stage-light) { animation-play-state: paused; }
+  .stage-camera { transform: translate3d(var(--stage-x, 0px), var(--stage-y, 0px), 0); transition: transform 260ms ease-out; }
+  .stage-plane { translate: calc(var(--stage-x, 0px) * -0.55) calc(var(--stage-y, 0px) * -0.55); transition: translate 360ms ease-out; }
+  .hero-render { animation: stage-drift 6.5s ease-in-out infinite alternate; }
+  .stage-ambient { animation: stage-glow 5.5s ease-in-out infinite alternate; }
+  .stage-orbit { animation: orbit-spin 10s linear infinite; }
+  .stage-orbit-inner { animation: orbit-spin 14s linear -3s infinite reverse; }
+  .stage-sparks { animation: sparks-rise 7s ease-in-out infinite alternate; }
+  .hero-stage:is([data-motion-paused], [data-offscreen]) .stage-motion { animation-play-state: paused; }
 }
 
 @keyframes copy-enter {
@@ -83,14 +98,17 @@ h1 em { color: var(--accent); font-weight: inherit; }
 }
 
 @keyframes stage-drift {
-  from { transform: translate3d(-0.6%, 0.5%, 0) scale(1.015) rotate(-0.4deg); }
-  to { transform: translate3d(1%, -0.8%, 0) scale(1.075) rotate(0.6deg); }
+  from { transform: translate3d(-1%, -1%, 0) rotate(-3deg); }
+  to { transform: translate3d(1%, -8%, 0) rotate(2deg); }
 }
 
 @keyframes stage-glow {
-  from { opacity: 0.16; }
-  to { opacity: 0.68; }
+  from { opacity: 0.45; transform: translateX(-9%) scale(0.9); }
+  to { opacity: 0.95; transform: translateX(7%) scale(1.12); }
 }
+
+@keyframes orbit-spin { from { transform: rotate(0turn); } to { transform: rotate(1turn); } }
+@keyframes sparks-rise { to { transform: translate3d(2%, -10%, 0); opacity: 0.85; } }
 
 .product-preview { position: relative; min-width: 0; }
 .preview-caption { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.75rem 0.125rem; color: #dae8cd; font: 500 0.75rem/1.3 var(--mono); letter-spacing: 0.12em; }

@@ -39,9 +39,16 @@
           </div>
 
           <div class="hero-stage" data-offscreen>
-            <img class="hero-render" src="/src/assets/branch-core.webp" alt="" fetchpriority="high" />
-            <div class="stage-light" aria-hidden="true"></div>
-            <button class="motion-toggle" type="button" hidden>Pause motion</button>
+            <div class="stage-camera" aria-hidden="true">
+              <div class="stage-ambient stage-motion"></div>
+              <div class="stage-plane">
+                <div class="stage-orbit stage-motion"></div>
+                <div class="stage-orbit stage-orbit-inner stage-motion"></div>
+              </div>
+              <img class="hero-render stage-motion" src="/src/assets/graphite-array.webp" alt="" fetchpriority="high" />
+              <div class="stage-sparks stage-motion"></div>
+            </div>
+            <button class="motion-toggle" type="button" aria-label="Pause motion" title="Pause motion" hidden></button>
           </div>
         </div>
       </section>
