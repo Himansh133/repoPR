@@ -10,7 +10,7 @@ describe("RunList", () => {
     );
     render(<RunList />);
     const link = await screen.findByRole("link", { name: "#1" });
-    expect(link.getAttribute("href")).toBe("#/runs/1");
+    expect(link.getAttribute("href")).toBe("/ui/runs/1");
     expect(screen.getByText("passed")).toBeTruthy();
     expect(screen.getByText("aborted")).toBeTruthy();
     expect(screen.getByText("unknown")).toBeTruthy();

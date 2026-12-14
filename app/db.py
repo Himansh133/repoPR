@@ -19,7 +19,7 @@ from app.agent.events import AgentEvent
 from app.agent.fix import RunResult
 from app.llm import calculate_cost
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 _SCHEMA_V1 = """
 CREATE TABLE runs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -95,6 +95,18 @@ CREATE INDEX idx_runs_started ON runs(started_at);
 # Each step takes the database from version N-1 to N. Existing rows are kept.
 _MIGRATIONS = {
     2: "ALTER TABLE runs ADD COLUMN pr_url TEXT;",
+    3: """
+    CREATE TABLE accounts (
+        id INTEGER PRIMARY KEY, username TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL,
+        github_login TEXT, read_secret BLOB, write_secret BLOB
+    );
+    CREATE TABLE sessions (
+        digest BLOB PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES accounts(id),
+        expires INTEGER NOT NULL
+    );
+    ALTER TABLE runs ADD COLUMN owner_id INTEGER REFERENCES accounts(id);
+    CREATE INDEX runs_owner ON runs(owner_id, started_at);
+    """,
 }
 
 
@@ -199,14 +211,16 @@ class Database:
 
     # --- runs ---------------------------------------------------------------------------
 
-    def start_run(self, repo: str, issue_number: int, issue_title: str, model: str) -> int:
+    def start_run(self, repo: str, issue_number: int, issue_title: str, model: str,
+                  owner_id: int | None = None) -> int:
         """Record that a run began. It counts toward the daily limits straight away."""
         with self._conn:
             cur = self._conn.execute(
-                "INSERT INTO runs (started_at, repo, issue_number, issue_title, model, status)"
-                " VALUES (?, ?, ?, ?, ?, 'running')",
+                "INSERT INTO runs (started_at, repo, issue_number, issue_title, model,"
+                " status, owner_id)"
+                " VALUES (?, ?, ?, ?, ?, 'running', ?)",
                 (self._now().isoformat(timespec="seconds"), repo, issue_number,
-                 issue_title[:300], model),
+                 issue_title[:300], model, owner_id),
             )
         return int(cur.lastrowid)
 
@@ -290,15 +304,28 @@ class Database:
         row = self._conn.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone()
         return self._record(row) if row else None
 
-    def list_runs(self, limit: int = 20) -> list[RunRecord]:
+    def owns_run(self, account_id: int, run_id: int) -> bool:
+        return self._conn.execute(
+            "SELECT 1 FROM runs WHERE owner_id=? AND id=?", (account_id, run_id)
+        ).fetchone() is not None
+
+    def owner_runs_today(self, account_id: int) -> int:
+        return self._conn.execute(
+            "SELECT count(*) FROM runs WHERE owner_id=? AND substr(started_at,1,10)=?",
+            (account_id, self._now().date().isoformat()),
+        ).fetchone()[0]
+
+    def list_runs(self, limit: int = 20, owner_id: int | None = None) -> list[RunRecord]:
         rows = self._conn.execute(
-            "SELECT * FROM runs ORDER BY started_at DESC, id DESC LIMIT ?", (limit,)
+            "SELECT * FROM runs WHERE owner_id IS ? ORDER BY started_at DESC, id DESC LIMIT ?",
+            (owner_id, limit),
         ).fetchall()
         return [self._record(r) for r in rows]
 
     @staticmethod
     def _record(row: sqlite3.Row) -> RunRecord:
         d = dict(row)
+        d.pop("owner_id")
         d["cost"] = _decimal(d["cost"])
         d["cost_estimated"] = bool(d["cost_estimated"])
         return RunRecord(**d)

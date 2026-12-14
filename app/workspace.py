@@ -4,6 +4,7 @@ Every file access goes through `Workspace.resolve`, which refuses absolute paths
 `..`, null bytes and symlinks that point outside the repo. Reads are size-bounded.
 """
 
+import base64
 import os
 import re
 import subprocess
@@ -49,8 +50,9 @@ class Workspace:
         self.max_file_bytes = max_file_bytes
 
     @classmethod
-    def clone(cls, url: str, dest: str | Path, **kwargs) -> "Workspace":
-        """Shallow-clone a public GitHub repo into `dest` and return a Workspace.
+    def clone(cls, url: str, dest: str | Path, *,
+              token: str | None = None, **kwargs) -> "Workspace":
+        """Shallow-clone a GitHub repo into `dest` and return a Workspace.
 
         Only `https://github.com/<owner>/<repo>[.git]` is accepted. The git command
         is a fixed argument list (no shell), and `--` stops URL-as-flag tricks.
@@ -62,17 +64,30 @@ class Workspace:
         if dest.exists():
             raise WorkspaceError("Clone destination already exists")
         cmd = ["git", "clone", "--depth", "1", "--", url, str(dest)]
+        env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+        if token:
+            # Process-local config keeps authentication out of argv and the stored remote.
+            auth = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+            env = {
+                "PATH": os.environ["PATH"], "GIT_TERMINAL_PROMPT": "0",
+                "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
+                "GIT_CONFIG_COUNT": "2", "GIT_CONFIG_KEY_0": "http.https://github.com/.extraHeader",
+                "GIT_CONFIG_VALUE_0": f"Authorization: Basic {auth}",
+                "GIT_CONFIG_KEY_1": "http.followRedirects", "GIT_CONFIG_VALUE_1": "false",
+            }
         try:
             proc = subprocess.run(
                 cmd,
                 capture_output=True,
                 text=True,
                 timeout=CLONE_TIMEOUT_S,
-                env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+                env=env,
             )
         except subprocess.TimeoutExpired:
             raise WorkspaceError("git clone timed out") from None
         if proc.returncode != 0:
+            if token:
+                raise WorkspaceError("Clone failed. Check repository Contents read access.")
             raise WorkspaceError(f"git clone failed: {proc.stderr.strip()[:200]}")
         return cls(dest, **kwargs)
 

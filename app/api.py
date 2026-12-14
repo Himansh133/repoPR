@@ -1,6 +1,6 @@
 """The HTTP API: the same runs and approvals as the CLI, over FastAPI.
 
-Run endpoints need `X-API-Key: <REPOPILOT_API_KEY>`. Runs execute one
+Run endpoints need a local key or a hosted session. Runs execute one
 at a time in a worker thread (the sandbox blocks), and their events stream live over
 server-sent events. Write endpoints are rate limited; the daily run and spend caps still
 apply. Start it with `repopilot serve`, which binds to 127.0.0.1 by default.
@@ -14,6 +14,7 @@ import threading
 import time
 from collections import deque
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -27,9 +28,11 @@ from app import __version__
 from app.agent.events import AgentEvent
 from app.config import Settings
 from app.db import Database, RunRecord
+from app.hosted import Accounts, HostConfig
 from app.service import (
     Conflict,
     Deps,
+    LimitReached,
     NotFound,
     PreparedRun,
     RunRequest,
@@ -39,10 +42,12 @@ from app.service import (
     load_settings,
     open_db,
     open_draft_pr,
+    parse_github_slug,
     plan_approval,
     prepare_run,
     reject_run,
 )
+from app.workspace import Workspace
 
 MIN_KEY_CHARS = 16
 STALE_AFTER = timedelta(hours=1)  # far longer than the 5-minute run timeout
@@ -210,19 +215,23 @@ def create_app(
     run_rate: tuple[int, float] = (5, 60),
     decide_rate: tuple[int, float] = (10, 60),
     dashboard_dir: Path = DASHBOARD_DIR,
+    hosted: HostConfig | None = None,
 ) -> FastAPI:
-    """Build the app. Raises ApiError if REPOPILOT_API_KEY is missing or shorter than 16."""
+    """Build either the session-based hosted service or the local API-key server."""
     deps = deps or Deps()
-    key = deps.paths().repopilot_api_key
-    if key is None:
-        raise ApiError("Set REPOPILOT_API_KEY to start the API")
-    if len(key.get_secret_value()) < MIN_KEY_CHARS:
-        raise ApiError(f"REPOPILOT_API_KEY must be at least {MIN_KEY_CHARS} characters")
-    key_bytes = key.get_secret_value().encode()
+    key_bytes = None
+    if hosted is None:
+        key = deps.paths().repopilot_api_key
+        if key is None:
+            raise ApiError("Set REPOPILOT_API_KEY to start the API")
+        if len(key.get_secret_value()) < MIN_KEY_CHARS:
+            raise ApiError(f"REPOPILOT_API_KEY must be at least {MIN_KEY_CHARS} characters")
+        key_bytes = key.get_secret_value().encode()
 
     db = open_db(deps)
     try:
-        db.fail_stale_runs(datetime.now(UTC) - STALE_AFTER)
+        accounts = Accounts(hosted, db.path) if hosted else None
+        db.fail_stale_runs(datetime.now(UTC) - (timedelta() if hosted else STALE_AFTER))
     finally:
         db.close()
 
@@ -230,8 +239,18 @@ def create_app(
     run_limiter = RateLimiter(*run_rate)
     decide_limiter = RateLimiter(*decide_rate)
 
-    def require_key(x_api_key: str | None = Header(default=None)) -> None:
-        if not x_api_key or not hmac.compare_digest(x_api_key.encode(), key_bytes):
+    def authorize(request: Request, x_api_key: str | None = Header(default=None)) -> None:
+        if accounts:
+            uid = accounts.require(request)
+            request.state.uid = uid
+            raw = request.path_params.get("run_id")
+            if raw is not None and (
+                not raw.isdecimal() or len(raw) > 18
+                or not with_db(lambda db: db.owns_run(uid, int(raw)))
+            ):
+                raise NotFound("Run not found")
+            return
+        if not key_bytes or not x_api_key or not hmac.compare_digest(x_api_key.encode(), key_bytes):
             raise HTTPException(401, "Missing or wrong X-API-Key")
 
     def limited(limiter: RateLimiter) -> None:
@@ -268,27 +287,52 @@ def create_app(
         return {"status": "ok", "version": __version__, "gmi_configured": configured,
                 "docker": shutil.which("docker") is not None}
 
-    api = APIRouter(dependencies=[Depends(require_key)])
+    if accounts:
+        auth_limit = RateLimiter(30, 60)
+        accounts.install(app, lambda: limited(auth_limit))
+    else:
+        @app.get("/account")
+        def local_mode():
+            return {"hosted": False}
+
+    api = APIRouter(dependencies=[Depends(authorize)])
 
     @api.post("/runs", status_code=202)
-    def create_run(body: RunIn) -> dict[str, Any]:
+    def create_run(body: RunIn, http: Request) -> dict[str, Any]:
         limited(run_limiter)
         manager.reserve()
         try:
             settings = load_settings(deps)
-            issue = (issue_from_fields(body.issue, body.issue_title, body.issue_body)
-                     if body.issue_title else None)
-            request = RunRequest(body.repo, body.issue, body.github, issue, body.allow_unpriced)
-            prep = with_db(lambda db: prepare_run(request, settings, deps, db))
+            worker = deps
+            if accounts:
+                uid = http.state.uid
+                slug = parse_github_slug(body.repo)
+                if (not slug or body.repo != "/".join(slug)
+                        or body.model_fields_set - {"repo", "issue"}):
+                    raise ServiceError("Choose a GitHub repository and issue number.")
+                if with_db(lambda db: db.owner_runs_today(uid)) >= accounts.config.runs_per_user:
+                    raise LimitReached("Daily account run limit reached.")
+                token = accounts.token(uid)
+                settings = settings.model_copy(update={"github_token": token})
+                worker = replace(deps, clone=lambda url, path: Workspace.clone(
+                    url, path, token=token.get_secret_value()).root)
+                request = RunRequest(f"https://github.com/{body.repo}", body.issue, owner_id=uid)
+            else:
+                issue = (issue_from_fields(body.issue, body.issue_title, body.issue_body)
+                         if body.issue_title else None)
+                request = RunRequest(body.repo, body.issue, body.github, issue, body.allow_unpriced)
+            prep = with_db(lambda db: prepare_run(request, settings, worker, db))
         except BaseException:
             manager.release()
             raise
-        manager.start(prep, settings, deps)
+        manager.start(prep, settings, worker)
         return {"id": prep.run_id, "status": "running", "events": f"/runs/{prep.run_id}/events"}
 
     @api.get("/runs")
-    def list_runs(limit: int = Query(default=20, ge=1, le=200)) -> dict[str, Any]:
-        return {"runs": [_run_json(r, full=False) for r in with_db(lambda db: db.list_runs(limit))]}
+    def list_runs(http: Request, limit: int = Query(default=20, ge=1, le=200)) -> dict[str, Any]:
+        uid = http.state.uid if accounts else None
+        rows = with_db(lambda db: db.list_runs(limit, uid))
+        return {"runs": [_run_json(r, full=False) for r in rows]}
 
     @api.get("/runs/{run_id}")
     def read_run(run_id: int) -> dict[str, Any]:
@@ -346,8 +390,10 @@ def create_app(
         return StreamingResponse(gen(), media_type="text/event-stream",
                                  headers={"Cache-Control": "no-cache"})
 
+    decisions = threading.Lock()
+
     @api.post("/runs/{run_id}/approve")
-    def approve(run_id: int, body: ApproveIn) -> dict[str, Any]:
+    def approve(run_id: int, body: ApproveIn, http: Request) -> dict[str, Any]:
         limited(decide_limiter)
         if not body.confirm:
             raise ServiceError("Set confirm to true to create a draft PR. Nothing was sent.")
@@ -355,9 +401,15 @@ def create_app(
             raise Conflict(f"Run #{run_id} is still running")
 
         def go(db):
-            plan = plan_approval(db, deps, run_id, body.closes_issue)
-            return {"id": run_id, "pr_url": open_draft_pr(db, deps, plan, body.note)}
-        return with_db(go)
+            approval = deps
+            if accounts:
+                uid = http.state.uid
+                approval = replace(deps, paths=lambda: deps.paths().model_copy(
+                    update={"github_write_token": accounts.token(uid, write=True)}))
+            plan = plan_approval(db, approval, run_id, body.closes_issue)
+            return {"id": run_id, "pr_url": open_draft_pr(db, approval, plan, body.note)}
+        with decisions:
+            return with_db(go)
 
     @api.post("/runs/{run_id}/cancel", status_code=202)
     def cancel(run_id: int) -> dict[str, Any]:
@@ -373,7 +425,8 @@ def create_app(
         if manager.is_running(run_id):
             raise Conflict(f"Run #{run_id} is still running")
         note = body.note if body else ""
-        run = with_db(lambda db: reject_run(db, run_id, note))
+        with decisions:
+            run = with_db(lambda db: reject_run(db, run_id, note))
         return {"id": run.id, "decision": "rejected"}
 
     app.include_router(api)
@@ -384,6 +437,10 @@ def create_app(
             @app.get("/", include_in_schema=False)
             def landing() -> FileResponse:
                 return FileResponse(landing_page, media_type="text/html")
+
+        @app.get("/ui/runs/{run_id:int}", include_in_schema=False)
+        def dashboard_run(run_id: int) -> FileResponse:
+            return FileResponse(dashboard_dir / "index.html", media_type="text/html")
 
         app.mount("/ui", StaticFiles(directory=dashboard_dir, html=True), name="ui")
     else:

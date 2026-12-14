@@ -214,3 +214,20 @@ def test_clone_refuses_existing_destination(tmp_path):
     (tmp_path / "dest").mkdir()
     with pytest.raises(WorkspaceError, match="exists"):
         Workspace.clone("https://github.com/o/r", tmp_path / "dest")
+
+
+def test_authenticated_clone_scopes_auth_to_child_and_redacts_errors(tmp_path, monkeypatch):
+    monkeypatch.setenv("GMI_API_KEY", "private-key")
+    def fail(cmd, **options):
+        assert "secret-token" not in str(cmd)
+        env = options["env"]
+        assert "GMI_API_KEY" not in env
+        assert env["GIT_CONFIG_KEY_0"] == "http.https://github.com/.extraHeader"
+        assert env["GIT_CONFIG_VALUE_0"].startswith("Authorization: Basic ")
+        assert env["GIT_CONFIG_VALUE_1"] == "false"
+        return subprocess.CompletedProcess(cmd, 128, "", "secret-token")
+
+    monkeypatch.setattr(subprocess, "run", fail)
+    with pytest.raises(WorkspaceError, match="Contents read access") as error:
+        Workspace.clone("https://github.com/o/r", tmp_path / "dest", token="secret-token")
+    assert "secret-token" not in str(error.value)

@@ -1,0 +1,20 @@
+[Unit]
+Description=RepoPilot hosted dashboard
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=repopilot
+WorkingDirectory=/opt/repopilot
+EnvironmentFile=/etc/repopilot.env
+Environment=XDG_CACHE_HOME=/var/lib/repopilot
+StateDirectory=repopilot
+StateDirectoryMode=0700
+ExecStart=/opt/repopilot/deploy/serve
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

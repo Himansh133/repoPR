@@ -44,6 +44,9 @@ The backend owns the workflow. The model can request `search_code`, `read_file` 
 No agent framework (decision 001). Each choice has a short record in `docs/decisions/`.
 
 ## Setup
+
+For account-based sign-in, per-user GitHub tokens and the hosted deployment scripts, see [Hosted RepoPilot](docs/hosting.md).
+
 ```
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.lock      # exact versions CI uses

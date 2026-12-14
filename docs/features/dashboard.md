@@ -11,8 +11,8 @@ cd dashboard && npm run dev                  # development: http://127.0.0.1:517
 Paste `REPOPILOT_API_KEY` on the first screen. It is checked against the API, kept only in this tab's `sessionStorage`, and sent only as the `X-API-Key` header.
 
 ## Views
-- **Home (`#/`)**: the **New run** form (repo path or GitHub URL, issue number, optional title and body to skip GitHub, "allow unpriced" off by default; it calls the real model) and the **run history** table.
-- **Run (`#/runs/<id>`)**: header (issue, repo, model, status as a word, reason, repairs, tokens, cost), the **Decision** panel, and four tabs (arrow keys move between them):
+- **Home (`/ui/`)**: the **New run** form (repo path or GitHub URL, issue number, optional title and body to skip GitHub, "allow unpriced" off by default; it calls the real model) and the **run history** table.
+- **Run (`/ui/runs/<id>`)**: header (issue, repo, model, status as a word, reason, repairs, tokens, cost), the **Decision** panel, and four tabs (arrow keys move between them):
   - **Timeline**: every agent event, streamed live while the run is going and replayed afterwards; ends with "Finished: <status>" and reloads the header.
   - **Diff**: each patch with its files and counts; `+` lines green, `-` red, `@@` violet; the `+`/`-` stays visible.
   - **Tests**: before the patch and after each patch, with status, time and failed test names.
@@ -22,7 +22,7 @@ Paste `REPOPILOT_API_KEY` on the first screen. It is checked against the API, ke
 
 ## Design notes
 - Served by FastAPI at `/ui/` from `dashboard/dist` (same origin, no CORS). The static files need no key; every data call does. Without a build, `/ui/` says how to build.
-- Navigation is the URL hash (`#/`, `#/runs/12`), since the API owns `/runs/...`.
+- Dashboard paths are (`/ui/`, `/ui/runs/12`), since the API owns `/runs/...`.
 - One client (`src/api.ts`) makes every call: same-origin paths only, key header, server `detail` as the error message; any 401 clears the key and returns to the key screen.
 - Server text is rendered as text, never HTML.
 - Theme "Midnight Violet" as Tailwind tokens, with three contrast fixes: buttons use `#7C3AED` (white text 5.70:1), input borders `#71717A`, and violet text `#A78BFA` (6.51:1 on panels; `#8B5CF6` was 4.18:1).
@@ -37,7 +37,7 @@ Headless Chrome against `repopilot serve` and the real database (12 runs, two wi
 - Home: form and run history (12 rows, 2 PR links); an empty submit sends nothing.
 - Run #9 (passed, PR): PR link, replayed timeline ending "Finished: passed", diff, tests (baseline failed with the test name, patch 1 passed), report. Arrow keys move between tabs.
 - Run #8 (passed, no PR): Decision panel; **Approve…** opens the confirm step with "close the issue" unchecked; Cancel.
-- Runs #4 (aborted) and #11 (error, no events): status and reason shown; empty tabs say "No patch was applied.", "No tests were run.", "No report yet."; `#/runs/999` says "No run with id 999".
+- Runs #4 (aborted) and #11 (error, no events): status and reason shown; empty tabs say "No patch was applied.", "No tests were run.", "No report yet."; `/ui/runs/999` says "No run with id 999".
 - Keyboard: Tab order is form fields, Start run, then each run link and PR link; focus ring visible.
 - 390 px wide: no horizontal scroll.
 - Contrast (text on background): fg 19.06 and 16.97, muted 7.76 and 6.91, link 7.83 and 6.97, success 7.84, violet 6.51; button white on `#7C3AED` 5.70.

@@ -1,56 +1,71 @@
 import { useEffect, useState } from "react";
-import { getKey, setUnauthorizedHandler } from "./api";
+import { GitHubSettings, SignIn, type Mode } from "./components/Account";
+import { IssuePicker } from "./components/IssuePicker";
+import { getKey, request, setUnauthorizedHandler } from "./api";
 import { KeyGate } from "./components/KeyGate";
 import { RunDetail } from "./components/RunDetail";
 import { RunForm } from "./components/RunForm";
 import { RunList } from "./components/RunList";
 
-function useHash(): string {
-  const [hash, setHash] = useState(window.location.hash);
-  useEffect(() => {
-    const update = () => setHash(window.location.hash);
-    window.addEventListener("hashchange", update);
-    return () => window.removeEventListener("hashchange", update);
-  }, []);
-  return hash;
-}
-
-export function App() {
+export function App({ mode = { hosted: false } }: { mode?: Mode }) {
+  const [user, setUser] = useState(mode.hosted ? mode.user : null);
+  const [connectionVersion, setConnectionVersion] = useState(0);
+  const [logoutError, setLogoutError] = useState(false);
+  async function logout() {
+    try {
+      await request("/account/logout", { method: "POST" });
+      location.replace("/ui/");
+    } catch {
+      setLogoutError(true);
+    }
+  }
   const [hasKey, setHasKey] = useState(() => getKey() !== null);
-  const hash = useHash();
 
   useEffect(() => {
-    setUnauthorizedHandler(() => setHasKey(false));
+    setUnauthorizedHandler(() => {
+      setHasKey(false);
+      setUser(null);
+    });
     return () => setUnauthorizedHandler(null);
   }, []);
 
-  const runId = /^#\/runs\/(\d+)$/.exec(hash)?.[1];
+  const runId = /^\/ui\/runs\/(\d+)$/.exec(window.location.pathname)?.[1];
   return (
     <>
-      <a className="skip-link" href="#dashboard-content" onClick={(event) => {
-        event.preventDefault();
+      <button type="button" className="skip-link" onClick={() => {
         document.getElementById("dashboard-content")?.focus();
-      }}>Skip to content</a>
+      }}>Skip to content</button>
       <header className="border-b border-border">
         <div className="workspace-width flex min-h-16 items-center justify-between gap-3">
-          <a className="wordmark min-h-11" href={hasKey ? "#/" : "/"}>
-            <span className="brand-mark" aria-hidden="true" />
+          <a className="wordmark" href={user || hasKey ? "/ui/" : "/"}>
             RepoPilot
           </a>
-          <a href="/" className="inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-fg">
+          {user ? <div className="flex items-center gap-4">
+            <span className="hidden max-w-48 truncate text-sm text-muted sm:block">{user.username}</span>
+            <button className="action action-secondary" onClick={logout}>Sign out</button>
+          </div> : <a href="/" className="inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-fg">
             Product home
-          </a>
+          </a>}
         </div>
       </header>
       <main id="dashboard-content" className="workspace-width py-8 sm:py-12" tabIndex={-1}>
-        {!hasKey ? (
+        {logoutError && <p className="mb-4 text-error" role="alert">Sign out failed. Try again.</p>}
+        {mode.hosted && !user ? (
+          <SignIn onDone={setUser} />
+        ) : !mode.hosted && !hasKey ? (
           <KeyGate onDone={() => setHasKey(true)} />
         ) : runId ? (
           <RunDetail key={runId} runId={Number(runId)} />
         ) : (
           <div className="grid gap-8 sm:gap-10">
-            <h1 className="page-title">Runs</h1>
-            <RunForm />
+            <h1 className="page-title">{user ? "Your workspace" : "Runs"}</h1>
+            {user ? <>
+              <GitHubSettings login={user.github_login} onChange={github_login => {
+                setUser({ ...user, github_login });
+                setConnectionVersion(v => v + 1);
+              }} />
+              {user.github_login && <IssuePicker key={connectionVersion} />}
+            </> : <RunForm />}
             <RunList />
           </div>
         )}

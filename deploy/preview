@@ -1,0 +1,14 @@
+#!/bin/sh
+# Local account-mode preview. Keep a stable key for returning users.
+set -eu
+cd "$(dirname "$0")/.."
+umask 077
+config="${XDG_CONFIG_HOME:-$HOME/.config}/repopilot/preview.env"
+if [ ! -f "$config" ]; then
+    mkdir -p "$(dirname "$config")"
+    .venv/bin/python -c 'from cryptography.fernet import Fernet; print("REPOPILOT_ENCRYPTION_KEY="+Fernet.generate_key().decode())' >"$config"
+fi
+export REPOPILOT_ENCRYPTION_KEY="$(sed -n 's/^REPOPILOT_ENCRYPTION_KEY=//p' "$config")"
+export REPOPILOT_ORIGIN="http://127.0.0.1:${PORT:-8000}"
+umask 022
+exec ./deploy/serve

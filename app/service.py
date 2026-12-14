@@ -170,6 +170,7 @@ class RunRequest:
     github: str | None = None  # owner/repo, if it cannot be worked out from `repo`
     issue_given: Issue | None = None  # skips GitHub
     allow_unpriced: bool = False
+    owner_id: int | None = None
 
 
 @dataclass
@@ -202,11 +203,20 @@ def prepare_run(req: RunRequest, settings: Settings, deps: Deps, db: Database) -
     except BudgetBlocked as exc:
         raise LimitReached(str(exc)) from None
 
+    issue = req.issue_given
+    if req.owner_id is not None:
+        slug = parse_github_slug(req.repo)
+        if not slug or req.repo != f"https://github.com/{slug[0]}/{slug[1]}":
+            raise ServiceError("Choose a GitHub repository.")
+        try:
+            issue = asyncio.run(deps.github(settings).selected_issue(*slug, req.issue))
+        except GitHubError as exc:
+            raise ServiceError(str(exc)) from None
     source, slug, clone_dir = _resolve_repo(req, deps)
     try:
-        issue = req.issue_given or _get_issue(req.issue, slug, settings, deps)
+        issue = issue or _get_issue(req.issue, slug, settings, deps)
         label = f"{slug[0]}/{slug[1]}" if slug else str(source)
-        run_id = db.start_run(label, issue.number, issue.title, settings.gmi_model)
+        run_id = db.start_run(label, issue.number, issue.title, settings.gmi_model, req.owner_id)
     except BaseException:
         if clone_dir is not None:
             shutil.rmtree(clone_dir, ignore_errors=True)

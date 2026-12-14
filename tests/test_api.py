@@ -393,6 +393,9 @@ def test_built_landing_page_is_served_at_root_without_a_key(tmp_path):
     assert response.headers["content-type"].startswith("text/html")
     assert 'href="/ui/"' in response.text
     assert "RepoPilot dashboard" in client.get("/ui/").text
+    assert "RepoPilot dashboard" in client.get("/ui/runs/12").text
+    assert client.get("/ui/runs/other").status_code == 404
+    assert client.get("/runs/12").status_code == 401
     assert client.get("/runs").status_code == 401
 
 

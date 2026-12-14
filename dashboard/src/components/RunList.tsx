@@ -44,7 +44,7 @@ export function RunList() {
               {runs.map((r) => (
                 <tr key={r.id} className="hover:bg-elevated">
                   <td>
-                    <a href={`#/runs/${r.id}`} className="inline-flex min-h-11 items-center font-medium whitespace-nowrap text-link underline-offset-2 hover:underline sm:min-h-8">
+                    <a href={`/ui/runs/${r.id}`} className="inline-flex min-h-11 items-center font-medium whitespace-nowrap text-link underline-offset-2 hover:underline sm:min-h-8">
                       #{r.id}
                     </a>
                     <time dateTime={r.started_at} className="hidden whitespace-nowrap text-xs text-muted sm:block">{r.started_at.slice(0, 10)}</time>

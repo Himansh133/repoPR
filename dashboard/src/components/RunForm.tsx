@@ -25,7 +25,7 @@ export function RunForm() {
         ...(title.trim() ? { issue_title: title.trim(), issue_body: body } : {}),
         allow_unpriced: allowUnpriced,
       });
-      window.location.hash = `#/runs/${id}`;
+      location.assign(`/ui/runs/${id}`);
     } catch (e) {
       setError((e as Error).message);
     } finally {

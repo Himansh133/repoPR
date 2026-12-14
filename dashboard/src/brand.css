@@ -1,34 +1,21 @@
 .wordmark {
   display: inline-flex;
   align-items: center;
-  justify-self: start;
-  gap: 0.65rem;
-  font: 700 1.35rem/1 var(--display);
-  letter-spacing: -0.055em;
+  gap: 8px;
+  min-height: 44px;
+  color: #faf9f7;
+  font: 700 1.48rem/1 "DM Sans", Arial, sans-serif;
+  letter-spacing: -.06em;
 }
 
-.brand-mark {
-  position: relative;
-  display: inline-block;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-  border-radius: 7px;
-  color: var(--accent);
-  background:
-    radial-gradient(circle at 7px 22px, currentColor 2px, transparent 2.75px),
-    radial-gradient(circle at 22px 8px, currentColor 2px, transparent 2.75px),
-    radial-gradient(circle at 23px 22px, currentColor 2px, transparent 2.75px);
-}
-
-.brand-mark::before, .brand-mark::after {
+.wordmark::before {
   content: "";
-  position: absolute;
-  height: 1.4px;
-  background: currentColor;
-  transform-origin: left center;
+  width: 34px;
+  height: 34px;
+  background: url("./assets/repopilot.svg") center / contain no-repeat;
 }
 
-.brand-mark::before { top: 21.3px; left: 7px; width: 20.5px; transform: rotate(-43deg); }
-.brand-mark::after { top: 14.4px; left: 14.3px; width: 11px; transform: rotate(39deg); }
+@media (max-width: 760px) {
+  .wordmark { font-size: 1.2rem; gap: 5px; }
+  .wordmark::before { width: 26px; height: 26px; }
+}

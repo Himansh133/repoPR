@@ -4,136 +4,112 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="RepoPilot turns a GitHub issue into a focused patch with sandbox test results and a human approval step." />
-    <meta name="theme-color" content="#101210" />
+    <meta name="theme-color" content="#000000" />
     <title>RepoPilot — From issue to tested patch</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/src/landing.css" />
   </head>
-  <body id="top">
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="frame header-inner">
-        <a class="wordmark" href="#top"><span class="brand-mark" aria-hidden="true"></span>RepoPilot</a>
-        <nav class="navigation" aria-label="Main navigation">
-          <a href="#workflow">Workflow</a>
-          <a href="#example-run">Example run</a>
-          <a href="https://github.com/Himansh133/repoPR">GitHub</a>
-        </nav>
-        <a class="button button-outline header-action" href="/ui/">Open dashboard</a>
+  <body>
+    <button class="skip-link" type="button" data-scroll="main">Skip to content</button>
+    <header class="frame site-header" id="top" tabindex="-1">
+      <a class="wordmark" href="/">RepoPilot</a>
+      <nav aria-label="Main navigation">
+        <button type="button" data-scroll="workflow">How it works</button>
+        <button type="button" data-scroll="example-run">Example run</button>
+        <a href="https://github.com/Himansh133/repoPR/blob/main/README.md">Docs</a>
+      </nav>
+      <div class="header-links">
+        <a class="github" href="https://github.com/Himansh133/repoPR" aria-label="GitHub repository">
+          <svg width="21" height="21" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.39v-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.88 3.75-3.66 3.95.29.25.55.74.55 1.49v2.31c0 .22.15.47.55.39A8 8 0 0 0 8 0"/>
+          </svg>
+        </a>
+        <a class="button header-action" href="/ui/">Open dashboard <span aria-hidden="true">↗</span></a>
       </div>
     </header>
-
-    <main id="main">
-      <section class="hero frame" aria-labelledby="hero-title">
-        <div class="hero-inner">
-          <div class="hero-copy">
-            <p class="eyebrow"><span aria-hidden="true"></span> AI FOR GITHUB ISSUES</p>
-            <h1 id="hero-title">From issue to<br /><em>tested patch.</em></h1>
-            <p class="hero-description">Give RepoPilot a GitHub issue. It investigates your code, proposes a focused fix, and runs the tests before you decide whether to open a pull request.</p>
-            <div class="hero-actions">
-              <a class="button button-primary" href="/ui/">Open dashboard</a>
-              <a class="example-link" href="#example-run">See an example run</a>
-            </div>
-          </div>
-
-          <div class="hero-stage" data-offscreen>
-            <div class="stage-camera" aria-hidden="true">
-              <div class="stage-ambient stage-motion"></div>
-              <div class="stage-plane">
-                <div class="stage-orbit stage-motion"></div>
-                <div class="stage-orbit stage-orbit-inner stage-motion"></div>
-              </div>
-              <img class="hero-render stage-motion" src="/src/assets/graphite-array.webp" alt="" fetchpriority="high" />
-              <div class="stage-sparks stage-motion"></div>
-            </div>
-            <button class="motion-toggle" type="button" aria-label="Pause motion" title="Pause motion" hidden></button>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="sky" aria-hidden="true">
+          <img src="/src/assets/orbit.webp" alt="" fetchpriority="high" />
+        </div>
+        <div class="frame hero-copy">
+          <a class="license" href="https://github.com/Himansh133/repoPR/blob/main/LICENSE">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M6 3v12m3 3c6 0 9-3 9-9"/>
+            </svg>
+            Open source <span> / </span> MIT license
+          </a>
+          <h1 id="hero-title">From issue to<br/>tested patch<span>.</span></h1>
+          <p>RepoPilot investigates GitHub issues, writes a fix, and runs your tests in Docker. You review the diff before it opens a draft PR.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="/ui/">Open dashboard <span aria-hidden="true">→</span></a>
+            <button class="button" type="button" data-scroll="example-run">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z"/></svg>
+              View example
+            </button>
           </div>
         </div>
       </section>
 
-      <div class="safety-strip">
-        <ul class="frame">
-          <li><span aria-hidden="true">⑂</span> Isolated Git workspace</li>
-          <li><span aria-hidden="true">▣</span> Docker sandbox tests</li>
-          <li><span aria-hidden="true">✓</span> Human-approved pull requests</li>
-        </ul>
-      </div>
-
-      <section class="frame workflow" id="workflow" aria-labelledby="workflow-title">
-        <div class="section-intro">
-          <p class="eyebrow"><span aria-hidden="true"></span> THE WORKFLOW</p>
-          <h2 id="workflow-title">See how the fix<br class="desktop-break" /> came together.</h2>
-          <ol class="workflow-steps">
-            <li><span class="step-marker" aria-hidden="true"></span><h3>Investigate</h3><p>RepoPilot traces the issue to the relevant code and proposes a plan that cites the files it read.</p></li>
-            <li><span class="step-marker" aria-hidden="true"></span><h3>Patch and test</h3><p>The patch lands on an isolated branch. Sandbox tests capture what failed before and what passes after.</p></li>
-            <li><span class="step-marker" aria-hidden="true"></span><h3>Review and approve</h3><p>Inspect the diff and test output. Approve the run when you’re ready for RepoPilot to open a draft PR.</p></li>
-          </ol>
-        </div>
-
-        <div class="product-preview" id="example-run" tabindex="-1">
-            <div class="preview-caption"><span class="frame-corner" aria-hidden="true"></span> EXAMPLE RUN</div>
-            <div class="run-window">
-              <div class="window-bar">
-                <span class="window-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span>repopilot / runs / 07</span>
-              </div>
-              <div class="run-heading">
-                <div>
-                  <p>sample-repo <span>/</span> #7</p>
-                  <h2>Handle an empty cart</h2>
-                </div>
-                <span class="passed"><span aria-hidden="true">✓</span> Passed</span>
-              </div>
-              <div class="run-tabs" role="tablist" aria-label="Example run views">
-                <button type="button" role="tab" id="tab-timeline" aria-selected="true" aria-controls="panel-timeline">Timeline</button>
-                <button type="button" role="tab" id="tab-changes" aria-selected="false" aria-controls="panel-changes" tabindex="-1">Changes</button>
-                <button type="button" role="tab" id="tab-tests" aria-selected="false" aria-controls="panel-tests" tabindex="-1">Tests</button>
-              </div>
-              <div class="run-panel" id="panel-timeline" role="tabpanel" aria-labelledby="tab-timeline" tabindex="0">
-                <ol class="event-list">
-                  <li><span class="event-icon" aria-hidden="true">✓</span><span>Issue investigated</span><span class="event-detail">Relevant files read</span></li>
-                  <li><span class="event-icon" aria-hidden="true">✓</span><span>Patch applied</span><span class="event-detail">Isolated branch</span></li>
-                  <li><span class="event-icon" aria-hidden="true">✓</span><span>Tests passed</span><span class="event-detail">Docker sandbox</span></li>
-                </ol>
-              </div>
-              <div class="run-panel" id="panel-changes" role="tabpanel" aria-labelledby="tab-changes" tabindex="0" hidden>
-                <p class="panel-label">Proposed patch · cart/pricing.py</p>
-                <pre class="code-sample" aria-label="Example diff"><code> def average_price(items):
+      <section class="frame product-preview" id="example-run" aria-label="Example run" tabindex="-1">
+        <div class="run-window">
+          <div class="window-bar">
+            <span class="window-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>Example run &nbsp; / &nbsp; #07</span>
+          </div>
+          <div class="run-heading">
+            <div>
+              <p>sample-repo <span>/</span> #7</p>
+              <h2>Handle an empty cart</h2>
+            </div>
+            <span class="passed"><span aria-hidden="true">✓</span> Passed</span>
+          </div>
+          <div class="run-tabs" role="tablist" aria-label="Example run views">
+            <button type="button" role="tab" id="tab-timeline" aria-selected="true" aria-controls="panel-timeline">Timeline</button>
+            <button type="button" role="tab" id="tab-changes" aria-selected="false" aria-controls="panel-changes" tabindex="-1">Changes</button>
+            <button type="button" role="tab" id="tab-tests" aria-selected="false" aria-controls="panel-tests" tabindex="-1">Tests</button>
+          </div>
+          <div class="run-panel" id="panel-timeline" role="tabpanel" aria-labelledby="tab-timeline" tabindex="0">
+            <ol class="event-list">
+              <li><span class="event-icon" aria-hidden="true">✓</span><span>Issue investigated</span><span class="event-detail">Relevant files read</span></li>
+              <li><span class="event-icon" aria-hidden="true">✓</span><span>Patch applied</span><span class="event-detail">Isolated branch</span></li>
+              <li><span class="event-icon" aria-hidden="true">✓</span><span>Tests passed</span><span class="event-detail">Docker sandbox</span></li>
+            </ol>
+          </div>
+          <div class="run-panel" id="panel-changes" role="tabpanel" aria-labelledby="tab-changes" tabindex="0" hidden>
+            <p class="panel-label">Proposed patch · cart/pricing.py</p>
+            <pre class="code-sample" aria-label="Example diff"><code> def average_price(items):
 <span>+    if not items:</span>
 <span>+        return 0.0</span>
      return sum(items) / len(items)</code></pre>
-              </div>
-              <div class="run-panel" id="panel-tests" role="tabpanel" aria-labelledby="tab-tests" tabindex="0" hidden>
-                <p class="panel-label">Regression · test_average_price_empty</p>
-                <dl class="test-results">
-                  <div><dt>Baseline</dt><dd class="test-fail">Failed <span>ZeroDivisionError</span></dd></div>
-                  <div><dt>After patch</dt><dd class="test-pass">Passed <span>Empty cart returns 0.0</span></dd></div>
-                </dl>
-              </div>
-              <div class="run-footer"><span><i aria-hidden="true"></i> Awaiting approval</span><span>Draft PR pending</span></div>
-            </div>
+          </div>
+          <div class="run-panel" id="panel-tests" role="tabpanel" aria-labelledby="tab-tests" tabindex="0" hidden>
+            <p class="panel-label">Regression · test_average_price_empty</p>
+            <dl class="test-results">
+              <div><dt>Baseline</dt><dd class="test-fail">Failed <span>ZeroDivisionError</span></dd></div>
+              <div><dt>After patch</dt><dd class="test-pass">Passed <span>Empty cart returns 0.0</span></dd></div>
+            </dl>
+          </div>
+          <div class="run-footer"><span><i aria-hidden="true"></i> Awaiting approval</span><span>No PR created</span></div>
         </div>
       </section>
 
-      <section class="frame review" id="review" aria-labelledby="review-title">
-        <div class="review-panel">
-          <div>
-            <p class="eyebrow"><span aria-hidden="true"></span> HUMAN REVIEW</p>
-            <h2 id="review-title">You decide what<br /> goes to GitHub.</h2>
-            <p>Every proposed patch comes with the evidence from its run. Review it in the dashboard and approve or reject it there.</p>
-          </div>
-          <a class="button button-primary" href="/ui/">Open dashboard</a>
-        </div>
+      <section class="frame workflow" id="workflow" tabindex="-1" aria-labelledby="workflow-title">
+        <h2 id="workflow-title">How it works<span>.</span></h2>
+        <ol>
+          <li><h3>Trace the issue</h3><p>RepoPilot clones the repository, runs the baseline tests, and cites the files behind its proposed fix.</p></li>
+          <li><h3>Test the patch</h3><p>It applies the patch on an isolated branch and reruns the suite in Docker. See which tests went from failing to passing.</p></li>
+          <li><h3>Review the diff</h3><p>Check the changes and test output side by side. Only your approval lets RepoPilot open a draft pull request.</p></li>
+        </ol>
+        <a class="button primary" href="/ui/">Open dashboard <span aria-hidden="true">→</span></a>
       </section>
     </main>
-
-    <footer class="site-footer">
-      <div class="frame footer-inner">
-        <a class="wordmark" href="#top"><span class="brand-mark" aria-hidden="true"></span>RepoPilot</a>
-        <a href="https://github.com/Himansh133/repoPR">View source on GitHub</a>
-      </div>
+    <footer class="frame">
+      <button type="button" data-scroll="top">RepoPilot ↑</button>
+      <a href="https://github.com/Himansh133/repoPR/blob/main/docs/demo.md">Demo guide ↗</a>
+      <a href="https://github.com/Himansh133/repoPR">GitHub ↗</a>
     </footer>
     <script type="module" src="/src/landing.ts"></script>
   </body>

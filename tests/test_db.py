@@ -80,7 +80,7 @@ def test_schema_is_created_and_reopening_is_safe(tmp_path):
     conn = sqlite3.connect(path)
     tables = {r[0] for r in conn.execute("select name from sqlite_master where type='table'")}
     assert {"runs", "events", "patches", "test_executions", "usage_records", "approvals"} <= tables
-    assert conn.execute("pragma user_version").fetchone()[0] == 2
+    assert conn.execute("pragma user_version").fetchone()[0] == 3
 
 
 def test_version_1_database_is_migrated_and_keeps_its_runs(tmp_path, clock):
@@ -102,7 +102,7 @@ def test_version_1_database_is_migrated_and_keeps_its_runs(tmp_path, clock):
         assert db.get_run(run.id).pr_url == "https://github.com/octo/demo/pull/9"
     finally:
         db.close()
-    assert sqlite3.connect(path).execute("pragma user_version").fetchone()[0] == 2
+    assert sqlite3.connect(path).execute("pragma user_version").fetchone()[0] == 3
 
 
 def test_database_file_is_private(tmp_path):

@@ -52,7 +52,7 @@ export function ApprovePanel({ run, onChange }: { run: Run; onChange: () => void
   return (
     <section aria-labelledby="decision-title" className="workspace-panel p-4 sm:p-5">
       <h2 id="decision-title" className="section-title">
-        Decision
+        Open a draft pull request?
       </h2>
       {confirming ? (
         <div className="mt-2 flex flex-col gap-2">

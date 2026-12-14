@@ -4,6 +4,6 @@ import { afterEach, vi } from "vitest";
 afterEach(() => {
   cleanup();
   sessionStorage.clear();
-  window.location.hash = "";
+  history.replaceState(null, "", "/ui/");
   vi.unstubAllGlobals();
 });

@@ -16,6 +16,6 @@ export default defineConfig({
       },
     },
   },
-  server: { host: "127.0.0.1", proxy: { "/runs": api, "/health": api } },
+  server: { host: "127.0.0.1", proxy: { "/runs": api, "/health": api, "/account": api, "/github": api } },
   test: { environment: "jsdom", setupFiles: ["tests/setup.ts"] },
 });

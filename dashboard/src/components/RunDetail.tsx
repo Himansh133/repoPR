@@ -39,7 +39,7 @@ export function RunDetail({ runId }: { runId: number }) {
 
   return (
     <section aria-labelledby="run-title" className="grid min-w-0 gap-5">
-      <a href="#/" className="inline-flex min-h-11 items-center justify-self-start text-sm font-medium text-muted hover:text-fg">
+      <a href="/ui/" className="inline-flex min-h-11 items-center justify-self-start text-sm font-medium text-muted hover:text-fg">
         ← All runs
       </a>
       <header>

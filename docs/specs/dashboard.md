@@ -24,7 +24,7 @@ Also needed to make those work, and nothing more:
 2. The dashboard is served by FastAPI from the same origin, so no CORS is needed. In development, Vite proxies to `127.0.0.1:8000`.
 3. The API key is typed into the UI and kept in `sessionStorage` (gone when the tab closes), never in a URL, never in `localStorage`, never in the build.
 4. Live events use `fetch` with a streamed body, because the browser's `EventSource` cannot send the `X-API-Key` header. Putting the key in the query string would leak it into logs and history.
-5. Navigation is a hash (`#/runs/12`): the API already owns `/runs/...`, so the UI lives under `/ui/` with no router library.
+5. Navigation uses paths (`/ui/runs/12`): the API already owns `/runs/...`, so the UI lives under `/ui/` with no router library.
 6. The built files (`dashboard/dist/`) are not committed; `npm run build` makes them. If they are missing, `/ui/` returns a one-line message saying how to build.
 7. Theme "Midnight Violet" from the spec, with two accessibility fixes (see Code Style): primary buttons use `#7C3AED` (white text 5.70:1; `#8B5CF6` gives only 4.23:1, below WCAG AA), and input borders use `#71717A` (the spec's `#27272A` is 1.34:1, below the 3:1 needed for form controls). `#27272A` stays for decorative dividers.
 
@@ -60,7 +60,7 @@ dashboard/
   package.json, package-lock.json, tsconfig.json, vite.config.ts, tailwind config
   src/
     main.tsx            entry
-    App.tsx             key gate + hash routing (list | run detail)
+    App.tsx             key gate + path routing (list | run detail)
     api.ts              typed fetch client: adds X-API-Key, maps errors to messages
     sse.ts              parses a streamed text/event-stream body into events
     types.ts            types matching app/api.py responses

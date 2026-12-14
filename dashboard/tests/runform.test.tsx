@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { RunForm } from "../src/components/RunForm";
 import { json, stubFetch } from "./helpers";
 
@@ -14,6 +14,10 @@ async function fill(repo: string, issue: string, title = "", body = "") {
 }
 
 describe("RunForm", () => {
+  beforeEach(() => {
+    vi.stubGlobal("location", { assign: vi.fn() });
+  });
+
   it("keeps optional settings collapsed until requested", async () => {
     render(<RunForm />);
     const options = screen.getByText("Run options");
@@ -27,7 +31,7 @@ describe("RunForm", () => {
     const fetchMock = stubFetch(() => json(202, { id: 12, status: "running" }));
     render(<RunForm />);
     await fill("/home/me/repo", "3", "Crash", "details");
-    await vi.waitFor(() => expect(window.location.hash).toBe("#/runs/12"));
+    await vi.waitFor(() => expect(location.assign).toHaveBeenCalledWith("/ui/runs/12"));
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("/runs");
     expect(init.method).toBe("POST");
@@ -65,6 +69,6 @@ describe("RunForm", () => {
     render(<RunForm />);
     await fill("/r", "1");
     expect((await screen.findByRole("alert")).textContent).toContain("already in progress");
-    expect(window.location.hash).toBe("");
+    expect(location.assign).not.toHaveBeenCalled();
   });
 });

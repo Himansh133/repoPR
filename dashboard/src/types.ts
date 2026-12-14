@@ -62,5 +62,5 @@ export interface NewRun {
   issue: number;
   issue_title?: string;
   issue_body?: string;
-  allow_unpriced: boolean;
+  allow_unpriced?: boolean;
 }

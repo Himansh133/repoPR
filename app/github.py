@@ -102,6 +102,34 @@ class GitHubClient:
         token = "set" if self._token else "none"
         return f"GitHubClient(base_url={self._base_url!r}, token={token})"
 
+    async def identity(self) -> tuple[int, str]:
+        user = await self._get("/user")
+        return user["id"], user["login"]
+
+    async def repositories(self, page: int) -> dict:
+        data = await self._get("/user/repos", {"page": page, "per_page": 100, "sort": "updated"})
+        return {"items": [r["full_name"] for r in data if not r["archived"] and r["has_issues"]],
+                "more": len(data) == 100}
+
+    async def selected_issue(self, owner: str, repo: str, number: int) -> Issue:
+        """Recheck the live repository and issue before spending time on a clone."""
+        _check_repo_args(owner, repo)
+        data = await self._get(f"/repos/{owner}/{repo}")
+        if (data["full_name"] != f"{owner}/{repo}" or data["archived"]
+                or not data["has_issues"]):
+            raise GitHubError("Choose an active GitHub repository with issues enabled.")
+        issue = await self.get_issue(owner, repo, number)
+        if issue.state != "open":
+            raise GitHubError("Choose an open GitHub issue.")
+        return issue
+
+    async def issues(self, owner: str, repo: str, page: int) -> dict:
+        _check_repo_args(owner, repo)
+        data = await self._get(f"/repos/{owner}/{repo}/issues",
+                               {"state": "open", "page": page, "per_page": 100})
+        return {"items": [{"number": i["number"], "title": i["title"]} for i in data
+                          if "pull_request" not in i], "more": len(data) == 100}
+
     async def get_issue(self, owner: str, repo: str, number: int) -> Issue:
         """Fetch an issue and its first comments. Pull requests are rejected."""
         _check_repo_args(owner, repo)

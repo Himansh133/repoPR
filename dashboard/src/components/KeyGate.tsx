@@ -5,6 +5,9 @@ export function KeyGate({ onDone }: { onDone: () => void }) {
   const [key, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
+  const demoKeyOnMain = error === "Wrong key."
+    && key.trim().startsWith("repopilot-demo-")
+    && ["http://127.0.0.1:8000", "http://localhost:8000"].includes(window.location.origin);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -36,12 +39,22 @@ export function KeyGate({ onDone }: { onDone: () => void }) {
           aria-describedby="key-help"
           required
           value={key}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => {
+            setValue(e.target.value);
+            setError(null);
+          }}
           className="field"
         />
         {error && (
           <p role="alert" className="text-sm text-error">
-            {error}
+            {demoKeyOnMain ? (
+              <>
+                This demo key works on port 8001.{" "}
+                <a href="http://127.0.0.1:8001/ui/" className="text-link underline underline-offset-2">
+                  Open demo dashboard
+                </a>
+              </>
+            ) : error}
           </p>
         )}
         <button
