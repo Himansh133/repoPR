@@ -13,6 +13,9 @@ class _Args(BaseModel):
 
 
 class SearchCodeArgs(_Args):
+    filenames: bool = Field(
+        False, strict=True, description="Match a literal substring of file paths instead of code."
+    )
     query: str = Field(min_length=1, max_length=200, description="Literal text to search for.")
     path: str | None = Field(
         default=None,
@@ -22,6 +25,8 @@ class SearchCodeArgs(_Args):
 
 
 class ReadFileArgs(_Args):
+    start_line: int = Field(1, ge=1, strict=True, description="First line to read (1-based).")
+    end_line: int | None = Field(None, ge=1, strict=True, description="Last line, inclusive.")
     path: str = Field(
         min_length=1, max_length=MAX_PATH_CHARS, description="Repo-relative path of the file."
     )
@@ -34,7 +39,7 @@ TOOL_MODELS: dict[str, type[_Args]] = {
 
 TOOL_DESCRIPTIONS = {
     "search_code": "Search the repository for a literal string. Returns file, line and snippet.",
-    "read_file": "Read a text file from the repository. Large files are cut off.",
+    "read_file": "Read up to 8000 characters. Use line ranges around search hits.",
 }
 
 

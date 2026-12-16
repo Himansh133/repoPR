@@ -103,11 +103,14 @@ class Dispatcher:
         return body[: self.limits.max_result_chars] + "\n[output truncated]"
 
     def _search(self, args: SearchCodeArgs) -> str:
-        result = search_code(self.ws, args.query, args.path)
+        result = search_code(self.ws, args.query, args.path, filenames=args.filenames)
         if not result.matches:
-            body = "No matches found."
+            body = "No matches. Try a shorter literal (no regex) or filenames=true for paths."
         else:
-            lines = [f"{m.path}:{m.line}: {m.text}" for m in result.matches]
+            lines = [
+                m.path if args.filenames else f"{m.path}:{m.line}: {m.text}"
+                for m in result.matches
+            ]
             if result.truncated:
                 lines.append("[more matches exist; narrow your query or path]")
             body = "\n".join(lines)
@@ -121,10 +124,14 @@ class Dispatcher:
                     f"Error: File limit reached ({self.limits.max_files} distinct files). "
                     "Submit your plan using the files you have already read."
                 )
-        result = read_file(self.ws, args.path)
+        result = read_file(self.ws, args.path, args.start_line, args.end_line)
         self.files_read.add(norm or result.path)
         body = result.content
-        if result.truncated:
-            shown = len(result.content)
-            body += f"\n[file truncated: showing first {shown} of {result.size_bytes} bytes]"
-        return True, _wrap("read_file", self._cap(body), norm or result.path)
+        if result.truncated or len(body) > self.limits.max_result_chars:
+            body = body[:self.limits.max_result_chars]
+            complete = body.count("\n")
+            if complete:
+                body = body[:body.rfind("\n") + 1]
+            next_line = args.start_line + max(1, complete)
+            body += f"\n[output truncated; continue with start_line={next_line}]"
+        return True, _wrap("read_file", body, norm or result.path)

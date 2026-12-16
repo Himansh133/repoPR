@@ -1,8 +1,9 @@
 # search_code and read_file tools
 
 ## What they do
-- `search_code(ws, query, path=None, max_matches=20, max_snippet_chars=200)` returns `SearchResult(matches, truncated)`. Each `Match` has a repo-relative `path`, a `line` number and a capped `text`.
-- `read_file(ws, path)` returns a bounded `ReadResult` (see `workspace.md`).
+- `search_code(ws, query, path=None, max_matches=20, max_snippet_chars=200, *, filenames=False)` returns `SearchResult(matches, truncated)`. Each `Match` has a repo-relative `path`, a `line` number and a capped `text`.
+- Set `filenames=True` to match a literal substring of a relative path. These results use line zero and an empty snippet. Finding a path does not qualify it for citation.
+- `read_file(ws, path, start_line=1, end_line=None)` returns a bounded `ReadResult` (see `workspace.md`).
 
 ## How to use
 ```python
@@ -10,6 +11,7 @@ ws = Workspace("/path/to/repo")
 result = search_code(ws, "average_price", path="shop")
 for m in result.matches:
     print(m.path, m.line, m.text)
+    print(ws.read_file(m.path, max(1, m.line - 5), m.line + 5).content)
 ```
 
 ## Design notes

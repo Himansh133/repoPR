@@ -43,6 +43,8 @@ def search_code(
     path: str | None = None,
     max_matches: int = DEFAULT_MAX_MATCHES,
     max_snippet_chars: int = DEFAULT_MAX_SNIPPET_CHARS,
+    *,
+    filenames: bool = False,
 ) -> SearchResult:
     """Search for a literal string. Optionally limit to a repo-relative file or folder."""
     if not isinstance(query, str) or not query.strip():
@@ -59,7 +61,15 @@ def search_code(
             raise WorkspaceError(f"Search path not found: {path}")
 
     limit = max_matches + 1  # one extra tells us whether results were cut off
-    if shutil.which("rg"):
+    if filenames:
+        found = []
+        for file in _iter_files(target):
+            rel = file.relative_to(ws.root).as_posix()
+            if query in rel:
+                found.append(Match(rel, 0, ""))
+                if len(found) >= limit:
+                    break
+    elif shutil.which("rg"):
         found = _search_rg(ws.root, target, query, limit)
     else:
         found = _search_python(ws.root, target, query, limit)

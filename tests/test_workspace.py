@@ -231,3 +231,23 @@ def test_authenticated_clone_scopes_auth_to_child_and_redacts_errors(tmp_path, m
     with pytest.raises(WorkspaceError, match="Contents read access") as error:
         Workspace.clone("https://github.com/o/r", tmp_path / "dest", token="secret-token")
     assert "secret-token" not in str(error.value)
+
+
+@pytest.mark.parametrize("line", [1, 3])
+def test_line_range_cannot_hide_binary_header(ws, repo, line):
+    (repo / "mixed").write_bytes(b"first\n\x00\nlast\n")
+    with pytest.raises(FileReadError, match="binary"):
+        ws.read_file("mixed", line, line)
+
+
+def test_line_ranges_preserve_crlf_and_honor_byte_limit(ws, repo):
+    (repo / "mixed").write_bytes(b"first\r\nsecond\r\n" + b"x" * 200)
+    assert ws.read_file("mixed", 2, 2).content == "second\r\n"
+    result = ws.read_file("mixed", 3)
+    assert result.truncated and result.content == "x" * 100
+
+
+def test_range_scan_is_bounded(ws, repo):
+    (repo / "long").write_bytes(b"x" * 1_000_000 + b"\nend")
+    with pytest.raises(FileReadError, match="scan limit"):
+        ws.read_file("long", 2)

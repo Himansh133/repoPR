@@ -106,17 +106,39 @@ class Workspace:
             raise PathSafetyError("Path resolves outside the repository")
         return real
 
-    def read_file(self, rel_path: str) -> ReadResult:
+    def read_file(
+        self, rel_path: str, start_line: int = 1, end_line: int | None = None
+    ) -> ReadResult:
         """Read a text file, returning at most `max_file_bytes` bytes of content."""
         real = self.resolve(rel_path)
         if not real.exists():
             raise FileReadError(f"File not found: {rel_path}")
         if real.is_dir():
             raise FileReadError(f"Path is a directory, not a file: {rel_path}")
+        if start_line < 1 or (end_line is not None and end_line < start_line):
+            raise FileReadError("Expected 1 <= start_line <= end_line")
         with real.open("rb") as handle:
+            if start_line > 1:
+                # Bound the scan even for a huge single line or an impossible line number.
+                prefix = handle.read(1_000_000)
+                if b"\x00" in prefix[:BINARY_SNIFF_BYTES]:
+                    raise FileReadError(f"File looks binary and was not read: {rel_path}")
+                offset = 0
+                for _ in range(start_line - 1):
+                    offset = prefix.find(b"\n", offset) + 1
+                    if not offset:
+                        raise FileReadError("start_line beyond EOF or 1 MB scan limit")
+                handle.seek(offset)
             data = handle.read(self.max_file_bytes + 1)
+            if not data and start_line > 1:
+                raise FileReadError("start_line beyond EOF")
         if b"\x00" in data[:BINARY_SNIFF_BYTES]:
             raise FileReadError(f"File looks binary and was not read: {rel_path}")
+        if end_line is not None:
+            count = end_line - start_line + 1
+            lines = data.split(b"\n")
+            if len(lines) > count:
+                data = b"\n".join(lines[:count]) + b"\n"
         truncated = len(data) > self.max_file_bytes
         text = data[: self.max_file_bytes].decode("utf-8", errors="replace")
         return ReadResult(

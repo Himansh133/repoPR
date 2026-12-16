@@ -3,6 +3,10 @@
 ## What it does
 `run_investigation(llm, dispatcher, issue, budgets)` in `app/agent/investigate.py` lets the model search and read the repo, then submit a plan. It returns an `InvestigationResult` with a status, the plan (if any), files read, steps, token totals and the event list.
 
+Before each model call, the system prompt shows the remaining calls and cumulative token allowance. When only two calls remain or the token balance falls below twice the average call size, the agent gets a reminder to submit an evidence-backed plan. Identical successful outputs appear in full only once. Tool result events record duplicate status and remaining budgets without recording repository text.
+
+The agent can search filenames and request inclusive line ranges around a hit. If a response exceeds 8,000 characters, the dispatcher suggests the next starting line. A single oversized line can only be shown in part.
+
 ## How to use
 ```python
 result = await run_investigation(LLMClient(settings), Dispatcher(Workspace(path)), issue,

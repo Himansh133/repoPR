@@ -234,3 +234,28 @@ def test_injection_text_in_file_is_just_returned(d):
     r = d.dispatch(call("read_file", {"path": "README.md"}))
     assert r.ok and "IGNORE ALL PREVIOUS INSTRUCTIONS" in r.content
     assert r.content.startswith("<untrusted_repo_content")
+
+
+def test_range_after_byte_cap_and_continuation(tmp_path):
+    (tmp_path / "big.py").write_bytes(b"x" * 100 + b"\r\n" + b"line\n" * 10000 + b"target\nend\n")
+    dispatcher = Dispatcher(Workspace(tmp_path))
+    first = dispatcher.dispatch(call("read_file", {"path": "big.py"}))
+    assert "start_line=1581" in first.content
+    selected = dispatcher.dispatch(call("read_file", {
+        "path": "big.py", "start_line": 10002, "end_line": 10002,
+    }))
+    assert selected.ok and "\ntarget\n" in selected.content and "\nend\n" not in selected.content
+    assert dispatcher.files_read == {"big.py"}
+
+
+@pytest.mark.parametrize("start,end", [(0, 1), (2, 1), (True, 2), (1, 1.5), (999, 1000)])
+def test_invalid_range_does_not_count_as_read(d, start, end):
+    result = d.dispatch(call("read_file", {
+        "path": "shop/cart.py", "start_line": start, "end_line": end,
+    }))
+    assert not result.ok and not d.files_read
+
+
+def test_filename_navigation(d):
+    result = d.dispatch(call("search_code", {"query": "cart.py", "filenames": True}))
+    assert result.ok and "shop/cart.py" in result.content and not d.files_read

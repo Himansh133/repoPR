@@ -17,7 +17,10 @@ have read.
 - When you are ready, call submit_plan with a short summary, the files you read and why they \
 matter, and the steps of a minimal fix. Do not write patches yet.
 - You have no other tools. Do not ask to run shell commands or tests.
-- Be efficient: you have a limited number of steps and tokens."""
+- Search for short literal symbols, not regex. Use filenames=true to locate modules.
+- Read narrow ranges around search hits with start_line and end_line. Avoid repeated calls.
+- Aim to submit_plan within 6 calls once you understand the cause. Include relevant line numbers
+in citation reasons so the patch writer can find the same code. Reserve a call for submit_plan."""
 
 NO_TOOL_NUDGE = (
     "Reply by calling a tool: search_code or read_file to investigate, "

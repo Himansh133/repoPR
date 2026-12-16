@@ -296,3 +296,13 @@ async def test_events_do_not_store_file_contents_or_model_text(d):
     assert "thinking about secrets" not in dump
     kinds = {e.kind for e in result.events}
     assert {"transition", "llm_call", "tool_call", "tool_result", "plan_accepted"} <= kinds
+
+
+async def test_investigation_shows_remaining_budget_and_elides_duplicate(d):
+    llm = FakeLLM([reply(read()), reply(read(id="again")), reply(submit())])
+    result = await run(llm, d, Budgets(max_steps=3))
+    messages = llm.calls[-1]["messages"]
+    assert "1 call" in messages[0]["content"] and "79700" in messages[0]["content"]
+    assert "already returned" in messages[-1]["content"]
+    assert sum(FILE_BODY in m["content"] for m in messages if m.get("content")) == 1
+    assert any(e.data.get("duplicate") for e in result.events)

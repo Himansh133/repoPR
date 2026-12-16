@@ -104,6 +104,7 @@ async def run_investigation(
     counters = {"steps": 0, "in": 0, "out": 0}
     started = clock()
     invalid = 0
+    seen: set[str] = set()
 
     def finish(status: Status, reason: str, plan: Plan | None = None, error: str | None = None):
         if status is not Status.PLAN_READY:
@@ -138,6 +139,16 @@ async def run_investigation(
         if clock() - started >= budgets.timeout_s:
             return stop("timeout")
 
+        remaining = budgets.max_steps - counters["steps"]
+        tokens = budgets.max_tokens - counters["in"] - counters["out"]
+        average = (counters["in"] + counters["out"]) / max(1, counters["steps"])
+        reminder = (
+            f"\nRemaining: {remaining} calls including this one, {tokens} cumulative tokens. "
+            "Each call counts the full history again."
+        )
+        if remaining <= 2 or tokens < 2 * average:
+            reminder += " Submit your plan now if you have evidence."
+        messages[0] = {"role": "system", "content": SYSTEM_PROMPT + reminder}
         try:
             result = await llm.complete(messages, tools)
         except LLMError as exc:
@@ -190,14 +201,25 @@ async def run_investigation(
                     args_bytes=len(call.arguments.encode()),
                 )
                 outcome = dispatcher.dispatch(call)
+                duplicate = outcome.ok and outcome.content in seen
+                if outcome.ok:
+                    seen.add(outcome.content)
                 events.record(
                     "tool_result",
                     state=machine.state.value,
                     name=call.name,
                     ok=outcome.ok,
                     chars=len(outcome.content),
+                    duplicate=duplicate,
+                    remaining_calls=budgets.max_steps - counters["steps"],
+                    remaining_tokens=max(0, budgets.max_tokens - counters["in"] - counters["out"]),
                 )
                 ok, content = outcome.ok, outcome.content
+                if duplicate:
+                    content = (
+                        "Identical output already returned. Use the earlier result, try a "
+                        "different range or literal, or submit_plan."
+                    )
             messages.append({"role": "tool", "tool_call_id": call.id, "content": content})
             invalid = 0 if ok else invalid + 1
             if invalid >= budgets.max_invalid_calls:
