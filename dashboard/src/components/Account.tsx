@@ -90,11 +90,19 @@ export function GitHubSettings({ login, onChange }: {
           onClick={() => { setEditing(!editing); setError(""); }}>{editing ? "Cancel" : "Manage tokens"}</button>}
       </div>
       {editing && <form onSubmit={save} className="grid gap-5">
-        <p className="max-w-2xl text-sm leading-6 text-muted">
-          Create two <a className="text-link underline" href="https://github.com/settings/personal-access-tokens/new"
-            target="_blank" rel="noopener noreferrer">fine-grained GitHub tokens</a> for the same account and repositories.
-          RepoPilot encrypts them on the server. You can replace or remove them here.
-        </p>
+        <ol className="list-decimal space-y-1 pl-5 text-sm leading-6 text-muted marker:text-link">
+          <li>Sign in to GitHub with the account you use to push code to the project. Open{" "}
+            <a className="text-link underline" target="_blank" rel="noopener noreferrer"
+              href="https://github.com/settings/personal-access-tokens/new?name=RepoPilot+Read&contents=read&issues=read">Create read token</a>{" "}
+            and then{" "}
+            <a className="text-link underline" target="_blank" rel="noopener noreferrer"
+              href="https://github.com/settings/personal-access-tokens/new?name=RepoPilot+Write&contents=write&pull_requests=write">Create write token</a>.
+          </li>
+          <li>For both tokens, set <strong className="text-fg">Resource owner</strong> to the user or organization that owns the repo.
+            For example, for <code>acme/shop</code>, choose <code>acme</code>.</li>
+          <li>Choose <strong className="text-fg">Only select repositories</strong> and pick the same project for both.
+            Check the permissions below, then generate and paste each token.</li>
+        </ol>
         <div className="grid gap-5 sm:grid-cols-2">
           <label>Read token
             <input type="password" name="read" autoComplete="off" className="field" required maxLength={512} />
@@ -105,10 +113,11 @@ export function GitHubSettings({ login, onChange }: {
             <small>Contents and Pull requests · read and write</small>
           </label>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button className="action action-primary" disabled={busy}>{busy ? "Saving…" : "Verify and connect"}</button>
           {login && <button className="action action-secondary" type="button" disabled={busy}
             onClick={() => save()}>Disconnect GitHub</button>}
+          <small>Tokens are encrypted on the server. You can replace or remove them here.</small>
         </div>
       </form>}
       {error && <p role="alert" className="text-error">{error}</p>}

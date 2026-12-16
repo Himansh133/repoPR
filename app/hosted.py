@@ -67,6 +67,12 @@ class Accounts:
                 "Set REPOPILOT_ORIGIN to the HTTPS site origin without a trailing slash"
             )
 
+        self.origins = {config.origin}
+        if not self.secure:
+            # Only local HTTP previews can use both names, on the configured port.
+            port = f":{origin.port}" if origin.port not in (None, 80) else ""
+            self.origins = {f"http://{host}{port}" for host in ("localhost", "127.0.0.1")}
+
     @contextmanager
     def connect(self):
         with closing(sqlite3.connect(self.path)) as db, db:
@@ -105,7 +111,10 @@ class Accounts:
         @app.middleware("http")
         async def protect(request: Request, call_next):
             if request.method not in {"GET", "HEAD", "OPTIONS"}:
-                if request.headers.get("origin") != self.config.origin:
+                origin = request.headers.get("origin")
+                if origin not in self.origins or (
+                    not self.secure and origin != f"http://{request.headers.get('host')}"
+                ):
                     return JSONResponse({"detail": "Unexpected site origin."}, 403)
             response = await call_next(request)
             response.headers["X-Frame-Options"] = "DENY"

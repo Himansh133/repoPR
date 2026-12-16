@@ -15,8 +15,8 @@ run these commands from the project root.
 ./deploy/preview
 ```
 
-Open [the workspace](http://127.0.0.1:8000/ui/). Use that exact origin for form
-submissions. The preview keeps its encryption key in
+Open [the workspace](http://127.0.0.1:8000/ui/). The preview also accepts
+[localhost](http://localhost:8000/ui/). Each address has its own sign-in cookie. The preview keeps its encryption key in
 `~/.config/repopilot/preview.env` and the hosted database in
 `~/.cache/repopilot/hosted.db` by default. Keep the key to preserve connections.
 The previous `repopilot serve` command still opens the single-user version.

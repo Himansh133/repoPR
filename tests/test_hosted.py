@@ -138,3 +138,19 @@ def test_hosted_flow(site, source, monkeypatch, tmp_path):  # noqa: F811
         assert db.execute(
             "select read_secret, write_secret from accounts where username='alice'"
         ).fetchone() == (None, None)
+
+
+@pytest.mark.parametrize("host", ["localhost", "127.0.0.1"])
+def test_preview_accepts_same_origin_on_either_loopback_name(host):
+    config = HostConfig(
+        origin="http://127.0.0.1:8019", encryption_key=Fernet.generate_key().decode()
+    )
+    origin = f"http://{host}:8019"
+    client = TestClient(create_app(make_deps(), hosted=config), base_url=origin)
+    for other in ("http://localhost:8000", "http://external.test:8019", "null"):
+        assert (
+            client.post("/account/signup", json=LOGIN, headers={"Origin": other}).status_code == 403
+        )
+    response = client.post("/account/signup", json=LOGIN, headers={"Origin": origin})
+    assert response.status_code == 200
+    assert client.get("/account").json()["user"]["username"] == "alice"

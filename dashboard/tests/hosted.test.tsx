@@ -27,7 +27,11 @@ it("takes a new account from signup to a confirmed issue without a local API key
   await user.type(screen.getByLabelText(/Username/), "alex");
   await user.type(screen.getByLabelText(/Password/), "long test passphrase");
   await user.click(screen.getByText("Create account"));
-  await user.type(await screen.findByLabelText(/Read token/), "reader");
+  const readLink = await screen.findByRole("link", { name: "Create read token" });
+  const writeLink = screen.getByRole("link", { name: "Create write token" });
+  expect(readLink.getAttribute("href")).toContain("contents=read&issues=read");
+  expect(writeLink.getAttribute("href")).toContain("contents=write&pull_requests=write");
+  await user.type(screen.getByLabelText(/Read token/), "reader");
   await user.type(screen.getByLabelText(/Write token/), "writer");
   await user.click(screen.getByText("Verify and connect"));
   await screen.findByText("alex/app");
