@@ -1,0 +1,36 @@
+diff --git a/sqlparse/engine/grouping.py b/sqlparse/engine/grouping.py
+index 57d257e..c486318 100644
+--- a/sqlparse/engine/grouping.py
++++ b/sqlparse/engine/grouping.py
+@@ -360,6 +360,7 @@ def group_functions(tlist):
+         tidx, token = tlist.token_next_by(t=T.Name, idx=tidx)
+ 
+ 
++@recurse(sql.Identifier)
+ def group_order(tlist):
+     """Group together Identifier and Asc/Desc token"""
+     tidx, token = tlist.token_next_by(t=T.Keyword.Order)
+diff --git a/tests/test_grouping.py b/tests/test_grouping.py
+index e90243b..e6e2626 100644
+--- a/tests/test_grouping.py
++++ b/tests/test_grouping.py
+@@ -450,6 +450,19 @@ def test_identifier_consumes_ordering():
+     assert ids[1].get_ordering() is None
+ 
+ 
++def test_identifier_consumes_ordering_in_subquery():
++    # issue7
++    p = sqlparse.parse(
++        'SELECT * FROM (SELECT * FROM foo ORDER BY bar DESC)')[0]
++    parenthesis = p.tokens[-1]
++    assert isinstance(parenthesis, sql.Parenthesis)
++    ident = [t for t in parenthesis.tokens if isinstance(t, sql.Identifier)][-1]
++    assert isinstance(ident, sql.Identifier)
++    assert ident.get_name() == 'bar'
++    assert ident.get_ordering() == 'DESC'
++    assert str(ident) == 'bar DESC'
++
++
+ def test_comparison_with_keywords():
+     # issue90
+     # in fact these are assignments, but for now we don't distinguish them

@@ -1,0 +1,52 @@
+diff --git a/sqlparse/engine/statement_splitter.py b/sqlparse/engine/statement_splitter.py
+index 3e028f8..67ef79d 100644
+--- a/sqlparse/engine/statement_splitter.py
++++ b/sqlparse/engine/statement_splitter.py
+@@ -123,9 +123,14 @@ class StatementSplitter:
+                 self.consume_ws = True
+             elif (ttype not in (T.Whitespace, T.Comment.Single,
+                                 T.Comment.Multiline)
+-                  and not (ttype is T.Keyword and value.upper() == 'BEGIN')):
++                  and not (ttype is T.Keyword
++                           and value.upper() in ('BEGIN', 'TRANSACTION',
++                                                 'WORK'))):
+                 # Reset _seen_begin if we see a non-whitespace, non-comment
+                 # token but not for BEGIN itself (which just set the flag)
++                # nor for the transaction modifiers TRANSACTION/WORK, since
++                # "BEGIN TRANSACTION;" / "BEGIN WORK;" are transaction
++                # statements, not BEGIN...END blocks.
+                 self._seen_begin = False
+ 
+         # Yield pending statement (if any)
+diff --git a/tests/test_split.py b/tests/test_split.py
+index 2b91b6a..ecab577 100644
+--- a/tests/test_split.py
++++ b/tests/test_split.py
+@@ -284,3 +284,27 @@ TRANSACTION;"""
+     assert stmts[1].startswith('DELETE')
+     assert stmts[2].startswith('INSERT')
+     assert stmts[3] == 'END\nTRANSACTION;'
++
++
++def test_split_begin_transaction_formatted_reindent_aligned():  # issue826
++    # Regression test: reindent_aligned puts a newline between BEGIN and
++    # TRANSACTION, which used to make the whole block a single statement.
++    sql = """BEGIN TRANSACTION;
++DELETE FROM "schema"."table_a" USING "table_a_temp" WHERE "schema"."table_a"."id" = "table_a_temp"."id";
++INSERT INTO "schema"."table_a" SELECT * FROM "table_a_temp";
++END TRANSACTION;"""
++    formatted = sqlparse.format(sql, strip_comments=True, reindent_aligned=True)
++    stmts = sqlparse.split(formatted)
++    assert len(stmts) == 4
++    assert stmts[0].startswith('BEGIN')
++    assert stmts[1].startswith('DELETE')
++    assert stmts[2].startswith('INSERT')
++    assert stmts[3].startswith('END')
++
++
++def test_split_begin_work():  # issue826
++    sql = 'BEGIN WORK;\nSELECT 1;'
++    stmts = sqlparse.split(sql)
++    assert len(stmts) == 2
++    assert stmts[0] == 'BEGIN WORK;'
++    assert stmts[1] == 'SELECT 1;'

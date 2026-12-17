@@ -1,0 +1,22 @@
+{
+  "model": "XiaomiMiMo/MiMo-V2.6-Flash",
+  "issue_id": "sqlparse-809-begin-end-semicolons",
+  "expected_outcome": "failed",
+  "status": "aborted",
+  "reason": "investigation stopped (budget_exhausted)",
+  "baseline_relevant_failed": true,
+  "final_passed": false,
+  "resolved": false,
+  "patched": false,
+  "repairs_used": 0,
+  "steps": 7,
+  "input_tokens": 39824,
+  "output_tokens": 4167,
+  "cost": "0.00674212",
+  "cost_estimated": false,
+  "latency_s": 370.17472006299977,
+  "tool_ok": 15,
+  "tool_total": 15,
+  "error": null,
+  "run_id": 72
+}

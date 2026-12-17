@@ -1,0 +1,22 @@
+{
+  "model": "XiaomiMiMo/MiMo-V2.6-Flash",
+  "issue_id": "xmltodict-401-none-text",
+  "expected_outcome": "passed",
+  "status": "aborted",
+  "reason": "timeout: the run exceeded its time limit",
+  "baseline_relevant_failed": true,
+  "final_passed": false,
+  "resolved": false,
+  "patched": false,
+  "repairs_used": 0,
+  "steps": 17,
+  "input_tokens": 86473,
+  "output_tokens": 7432,
+  "cost": "0.01418718",
+  "cost_estimated": false,
+  "latency_s": 365.58438093900077,
+  "tool_ok": 26,
+  "tool_total": 27,
+  "error": null,
+  "run_id": 79
+}

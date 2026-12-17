@@ -1,0 +1,22 @@
+{
+  "model": "XiaomiMiMo/MiMo-V2.6-Flash",
+  "issue_id": "sqlparse-332-real-name-dotted",
+  "expected_outcome": "passed",
+  "status": "aborted",
+  "reason": "investigation stopped (budget_exhausted)",
+  "baseline_relevant_failed": true,
+  "final_passed": false,
+  "resolved": false,
+  "patched": false,
+  "repairs_used": 0,
+  "steps": 9,
+  "input_tokens": 41818,
+  "output_tokens": 4643,
+  "cost": "0.00715456",
+  "cost_estimated": false,
+  "latency_s": 310.8668490130003,
+  "tool_ok": 16,
+  "tool_total": 16,
+  "error": null,
+  "run_id": 76
+}

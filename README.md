@@ -104,7 +104,7 @@ Repo, issue and test-output text is untrusted and never followed as instructions
 ## Limitations
 - Python repos are tested with pytest only. Dependencies are installed from `requirements.txt` as wheels only; packages without a wheel, and dependencies listed only in `pyproject.toml` or `setup.py`, are not installed.
 - Node repos run `npm test` and need a `package-lock.json`. A patch that changes `package-lock.json` or `requirements.txt` is reinstalled before its tests; one that changes only `package.json` is not.
-- Two models have been compared (DeepSeek-V4-Flash and MiMo-V2.6-Flash on GMI). Both resolved all ten bundled issues, so the benchmark needs real, harder issues to rank them.
+- Both models solved all ten bundled examples. On the [real issue benchmark](docs/real-issue-results.md), DeepSeek V4 Flash resolved 6/10 and MiMo V2.6 Flash resolved 2/10.
 - A larger real repo (a Node portfolio site) ran out of investigation budget (run #12); the budgets were raised afterwards and that issue has not been retried.
 
 ## Project status

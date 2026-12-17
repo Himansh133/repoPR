@@ -1,0 +1,22 @@
+{
+  "model": "XiaomiMiMo/MiMo-V2.6-Flash",
+  "issue_id": "sqlparse-745-nested-order",
+  "expected_outcome": "passed",
+  "status": "passed",
+  "reason": null,
+  "baseline_relevant_failed": true,
+  "final_passed": true,
+  "resolved": true,
+  "patched": true,
+  "repairs_used": 1,
+  "steps": 15,
+  "input_tokens": 66016,
+  "output_tokens": 5006,
+  "cost": "0.01064392",
+  "cost_estimated": false,
+  "latency_s": 219.20059067200054,
+  "tool_ok": 26,
+  "tool_total": 26,
+  "error": null,
+  "run_id": 77
+}

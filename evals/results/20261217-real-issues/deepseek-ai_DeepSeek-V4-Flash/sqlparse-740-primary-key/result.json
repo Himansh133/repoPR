@@ -1,0 +1,22 @@
+{
+  "model": "deepseek-ai/DeepSeek-V4-Flash",
+  "issue_id": "sqlparse-740-primary-key",
+  "expected_outcome": "passed",
+  "status": "aborted",
+  "reason": "investigation stopped (budget_exhausted)",
+  "baseline_relevant_failed": true,
+  "final_passed": false,
+  "resolved": false,
+  "patched": false,
+  "repairs_used": 0,
+  "steps": 12,
+  "input_tokens": 68224,
+  "output_tokens": 18273,
+  "cost": "0.01466780",
+  "cost_estimated": false,
+  "latency_s": 120.29842670399921,
+  "tool_ok": 18,
+  "tool_total": 18,
+  "error": null,
+  "run_id": 68
+}

@@ -1,0 +1,22 @@
+{
+  "model": "deepseek-ai/DeepSeek-V4-Flash",
+  "issue_id": "sqlparse-812-if-exists-in-begin",
+  "expected_outcome": "passed",
+  "status": "passed",
+  "reason": null,
+  "baseline_relevant_failed": true,
+  "final_passed": true,
+  "resolved": true,
+  "patched": true,
+  "repairs_used": 0,
+  "steps": 19,
+  "input_tokens": 105883,
+  "output_tokens": 36354,
+  "cost": "0.02500274",
+  "cost_estimated": false,
+  "latency_s": 229.62551103999976,
+  "tool_ok": 32,
+  "tool_total": 33,
+  "error": null,
+  "run_id": 63
+}

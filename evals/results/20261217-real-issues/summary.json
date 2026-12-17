@@ -1,0 +1,24 @@
+{
+  "deepseek-ai/DeepSeek-V4-Flash": {
+    "runs": 10,
+    "patch_test_pass_rate": 0.8571428571428571,
+    "issue_resolution_rate": 0.6,
+    "tool_call_success_rate": 0.9469387755102041,
+    "repair_success_rate": 0.0,
+    "cost_per_issue": "0.01656393",
+    "unknown_cost_runs": 0,
+    "median_latency_s": 100.81421946299997,
+    "expectation_match_rate": 0.5
+  },
+  "XiaomiMiMo/MiMo-V2.6-Flash": {
+    "runs": 10,
+    "patch_test_pass_rate": 1.0,
+    "issue_resolution_rate": 0.2,
+    "tool_call_success_rate": 0.9934640522875817,
+    "repair_success_rate": 1.0,
+    "cost_per_issue": "0.00690725",
+    "unknown_cost_runs": 0,
+    "median_latency_s": 324.99576830250044,
+    "expectation_match_rate": 0.2
+  }
+}

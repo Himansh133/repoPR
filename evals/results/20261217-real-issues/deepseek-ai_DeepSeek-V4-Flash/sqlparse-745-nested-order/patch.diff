@@ -1,0 +1,35 @@
+diff --git a/sqlparse/engine/grouping.py b/sqlparse/engine/grouping.py
+index 57d257e..c486318 100644
+--- a/sqlparse/engine/grouping.py
++++ b/sqlparse/engine/grouping.py
+@@ -360,6 +360,7 @@ def group_functions(tlist):
+         tidx, token = tlist.token_next_by(t=T.Name, idx=tidx)
+ 
+ 
++@recurse(sql.Identifier)
+ def group_order(tlist):
+     """Group together Identifier and Asc/Desc token"""
+     tidx, token = tlist.token_next_by(t=T.Keyword.Order)
+diff --git a/tests/test_grouping.py b/tests/test_grouping.py
+index e90243b..d9e6985 100644
+--- a/tests/test_grouping.py
++++ b/tests/test_grouping.py
+@@ -255,6 +255,18 @@ def test_grouping_nested_identifier_with_order():
+     assert str(p.tokens[0].tokens[1]) == 'a desc'
+ 
+ 
++def test_grouping_nested_identifier_with_order_in_subquery():
++    # issue745: group_order must recurse into nested token lists
++    p = sqlparse.parse(
++        'select * from (select * from foo order by bar desc)')[0]
++    paren = p.tokens[-1]
++    assert isinstance(paren, sql.Parenthesis)
++    identifiers = [str(t) for t in paren.tokens
++                   if isinstance(t, sql.Identifier)]
++    assert 'bar desc' in identifiers
++    assert paren.tokens[-2].get_ordering() == 'DESC'
++
++
+ def test_grouping_where():
+     s = 'select * from foo where bar = 1 order by id desc'
+     p = sqlparse.parse(s)[0]

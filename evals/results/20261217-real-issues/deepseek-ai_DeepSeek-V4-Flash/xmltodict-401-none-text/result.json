@@ -1,0 +1,22 @@
+{
+  "model": "deepseek-ai/DeepSeek-V4-Flash",
+  "issue_id": "xmltodict-401-none-text",
+  "expected_outcome": "passed",
+  "status": "passed",
+  "reason": null,
+  "baseline_relevant_failed": true,
+  "final_passed": true,
+  "resolved": true,
+  "patched": true,
+  "repairs_used": 0,
+  "steps": 15,
+  "input_tokens": 66304,
+  "output_tokens": 5809,
+  "cost": "0.01090908",
+  "cost_estimated": false,
+  "latency_s": 61.71884129499995,
+  "tool_ok": 21,
+  "tool_total": 22,
+  "error": null,
+  "run_id": 69
+}

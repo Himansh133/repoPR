@@ -1,0 +1,32 @@
+diff --git a/sqlparse/engine/statement_splitter.py b/sqlparse/engine/statement_splitter.py
+index 5b3a0d9..2077a7e 100644
+--- a/sqlparse/engine/statement_splitter.py
++++ b/sqlparse/engine/statement_splitter.py
+@@ -17,6 +17,7 @@ class StatementSplitter:
+     def _reset(self):
+         """Set the filter attributes to its default values"""
+         self._in_declare = False
++        self._in_case = False
+         self._is_create = False
+         self._begin_depth = 0
+ 
+@@ -63,11 +64,18 @@ class StatementSplitter:
+         # Would having multiple CASE WHEN END and a Assignment Operator
+         # cause the statement to cut off prematurely?
+         if unified == 'END':
+-            self._begin_depth = max(0, self._begin_depth - 1)
++            if not self._in_case:
++                self._begin_depth = max(0, self._begin_depth - 1)
++            else:
++                self._in_case = False
+             return -1
+ 
++        # BEGIN and CASE/WHEN both end with END, so a CASE needs to be
++        # tracked separately to not corrupt the BEGIN depth (issue784).
+         if (unified in ('IF', 'FOR', 'WHILE', 'CASE')
+                 and self._is_create and self._begin_depth > 0):
++            if unified == 'CASE':
++                self._in_case = True
+             return 1
+ 
+         if unified in ('END IF', 'END FOR', 'END WHILE'):

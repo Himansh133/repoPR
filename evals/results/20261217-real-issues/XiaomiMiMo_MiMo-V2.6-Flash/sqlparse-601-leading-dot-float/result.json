@@ -1,0 +1,22 @@
+{
+  "model": "XiaomiMiMo/MiMo-V2.6-Flash",
+  "issue_id": "sqlparse-601-leading-dot-float",
+  "expected_outcome": "passed",
+  "status": "aborted",
+  "reason": "investigation stopped (llm_error): LLMTimeoutError: Request to the model timed out",
+  "baseline_relevant_failed": true,
+  "final_passed": false,
+  "resolved": false,
+  "patched": false,
+  "repairs_used": 0,
+  "steps": 10,
+  "input_tokens": 53155,
+  "output_tokens": 2936,
+  "cost": "0.00826378",
+  "cost_estimated": false,
+  "latency_s": 451.36338909999904,
+  "tool_ok": 15,
+  "tool_total": 15,
+  "error": null,
+  "run_id": 75
+}
